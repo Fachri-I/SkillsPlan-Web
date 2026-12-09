@@ -17,5 +17,6 @@ Aturan lengkap untuk mengubah repositori ini ada di [AGENTS.md](AGENTS.md).
 | [architecture-diagram-builder](skills/architecture-diagram-builder/) | 1.0.0 | aktif  | Menyiapkan data dan prompt Archify agar arsitektur website/app terbaca manusia, output `ARCHITECTURE_<proyek>.md` + diagram HTML                                            |     |
 | [e2e-test-builder](skills/e2e-test-builder/)                         | 1.0.0 | aktif  | Menyusun rencana dan file tes E2E lokal (UI, fitur, API, backend, database), rekomendasi Docker atau mock API dan port, output `TEST-PLAN.md`, `RUN-ENV.md`, tes Playwright |     |
 | [api-contract-builder](skills/api-contract-builder/)                 | 1.0.0 | aktif  | Menyusun kontrak API dari PRD, techstack, database.md, dan peta halaman, plus strategi mock UI-first, output `API_CONTRACT_<proyek>.md`                                     |     |
+| [website-workflow-coordinator](skills/website-workflow-coordinator/) | 1.0.0 | aktif  | Koordinator alur skill website: mendeteksi tahap proyek dari file yang ada, merutekan ke skill berikutnya beserta file yang harus dilampirkan, dan memetakan dampak perubahan, tanpa membaca tiap skill satu per satu |     |
 
 > Kolom **Versi** harus selalu sama dengan entri teratas `CHANGELOG.md` milik skill tersebut.
