@@ -33,12 +33,14 @@ Minta user menyerahkan file perancangan. Periksa apa yang ada:
 | `techstack.md` | Wajib | frontend, backend, database, auth, hosting, library UI |
 | Folder desain | Wajib jika desain UI sudah ada | path folder (default `docs/Stitch-design/`) berisi HTML per halaman dan `DESIGN.md` |
 | `database.md` | Opsional | skema database dari skill database; bila ada, jadi sumber kebenaran skema |
+| `API_CONTRACT_<project>.md` | Opsional | kontrak API dari skill api-contract-builder; bila ada, jadi sumber kebenaran kontrak (endpoint `E-xx`, mode kerja UI-first atau standar, status, blok tugas `[MOCK]` dan `[BE]`) |
 | File pendukung | Opsional | `user-flow.md`, skema DB awal, brand guideline, `DESIGN.md` (dari design-direction-builder), aturan bisnis, `task.md`/`security.md` yang sudah ada |
 
 Aturan:
 - Jika PRD atau techstack belum ada, hentikan dan beri tahu user. Sarankan membuatnya dengan skill PRD Builder.
 - Jika ada, baca semuanya, lalu laporkan: apa yang sudah cukup, apa yang kurang, dan apa yang belum bisa dirancang karena itu.
 - Jika `task.md` atau `security.md` sudah ada, gunakan sebagai dasar dan perbarui (lihat Fase 5), jangan menimpa.
+- Jika `API_CONTRACT_<project>.md` ada, baca dan catat versi, status (`DRAFT`, `DISETUJUI`, `TERKUNCI`), dan mode kerjanya (UI-first atau standar). Kontrak itu dipakai apa adanya (lihat Fase 3); jangan mengubah isinya. Bila statusnya `DRAFT`, beri tahu user dan tanyakan apakah lanjut dengan kontrak itu.
 - Tanyakan lokasi folder desain bila belum disebut, lalu catat path-nya di Shared Contract.
 - Buat **Peta Desain**: pasangkan tiap halaman P-xx dengan satu file HTML sumber. Halaman tanpa file sumber ditandai `TANPA SUMBER: turunkan dari DESIGN.md` dan dilaporkan ke user.
 
@@ -50,7 +52,7 @@ Ekstrak dari input lalu susun kamus konsistensi. Simpan di bagian awal `DESIGN_P
 2. **Glosarium & penamaan:** nama entitas, istilah bisnis, dan konvensi penamaan (file, komponen, route, tabel, field, endpoint). Satu istilah, satu nama.
 3. **Peta halaman:** tabel dengan kolom `ID | Nama | Route | Fitur (F-xx) | File desain sumber`. ID halaman (`P-01`, ...). Kolom file desain sumber diisi path relatif dari root proyek, contoh `docs/Stitch-design/login.html`.
 4. **Design tokens:** diisi setelah Fase 2, lalu dikunci.
-5. **Kontrak API:** diisi di Fase 3.
+5. **Kontrak API:** diisi di Fase 3 (bila `API_CONTRACT_<project>.md` ada, hanya berisi rujukan ke file itu).
 6. **Matriks keterlacakan:** diisi bertahap, diselesaikan di Fase 6.
 
 Minta persetujuan user atas daftar fitur dan peta halaman sebelum lanjut, karena semua fase berikutnya bergantung padanya.
@@ -89,13 +91,15 @@ Setelah mockup disetujui, **kunci** tokens (termasuk token gerak) ke Shared Cont
 
 ### Fase 3: Kontrak API
 
-Dari fitur (F-xx) dan halaman (P-xx), turunkan kontrak API. Untuk tiap endpoint tulis: method, path, deskripsi, auth/role yang boleh, parameter, body request, body response sukses (contoh JSON), daftar error (kode + pesan), dan fitur/halaman yang memakainya. Tetapkan format respons dan error yang seragam di seluruh API. Bila techstack bukan REST (GraphQL, tRPC, server actions), sesuaikan bentuk kontraknya.
+**Jika `API_CONTRACT_<project>.md` ada:** jangan menyusun kontrak ulang. Bagian "Kontrak API" di `DESIGN_PLAN_<project>.md` hanya berisi rujukan: "Kontrak API: lihat `API_CONTRACT_<project>.md` (versi X, status Y, mode Z)". Periksa kecocokan dengan peta halaman: setiap halaman P-xx yang memuat data atau form harus punya endpoint `E-xx`, dan setiap endpoint harus dipakai fitur atau halaman. Laporkan selisihnya sebagai temuan; jangan menambah atau mengubah endpoint sendiri, karena perubahan kontrak dilakukan lewat api-contract-builder (mode pembaruan). Bila kontrak naik versi setelah rancangan kerja dibuat, perbarui rujukan versi dan tugas `[BE]` dan `[MOCK]` yang terkena lewat mode pembaruan. Lanjut ke Fase 4.
+
+**Jika tidak ada `API_CONTRACT_<project>.md`:** dari fitur (F-xx) dan halaman (P-xx), turunkan kontrak API. Untuk tiap endpoint tulis: method, path, deskripsi, auth/role yang boleh, parameter, body request, body response sukses (contoh JSON), daftar error (kode + pesan), dan fitur/halaman yang memakainya. Tetapkan format respons dan error yang seragam di seluruh API. Bila techstack bukan REST (GraphQL, tRPC, server actions), sesuaikan bentuk kontraknya.
 
 Kontrak ini disimpan di Shared Contract dan menjadi sumber tunggal bagi Frontend dan Backend.
 
 ### Fase 4: Frontend dan Backend
 
-Kerjakan setelah UI/UX dan kontrak API terkunci. Keduanya mengacu pada Shared Contract.
+Kerjakan setelah UI/UX dan kontrak API terkunci. Keduanya mengacu pada Shared Contract. Bila `API_CONTRACT_<project>.md` ada, `FRONTEND_<project>.md` dan `BACKEND_<project>.md` merujuk ID endpoint `E-xx` dan tidak menyalin isi kontrak; implementasi per endpoint di Backend memakai request, response, dan kode error dari kontrak apa adanya.
 
 **`FRONTEND_<project>.md`** memuat:
 1. Ringkasan stack dan alasan pilihan library (sesuai techstack)
@@ -149,6 +153,8 @@ Beri ID aturan (`S-01`, ...) dan petakan tiap aturan ke endpoint/halaman yang te
 5. **E. Integrasi:** sambungkan UI ke API
 6. **F. Testing dan keamanan:** sesuai `security.md`
 
+*Bila `API_CONTRACT_<project>.md` ada:* pakai blok tugas `[MOCK]` dan `[BE]` dari bagian 9 kontrak apa adanya, dan ikuti mode kerja di kontrak. Mode standar memakai urutan di atas. Mode UI-first memakai urutan Fondasi, Mock, UI per halaman, Database, Backend, Integrasi (ganti mock), Testing dan keamanan. Karena mode UI-first mengubah urutan wajib di atas, tampilkan perubahan urutannya kepada user dan minta persetujuan sebelum menulis atau memperbarui `task.md`.
+
 *Bagian atas `task.md` (ringkasan):*
 
 ```
@@ -193,7 +199,7 @@ Status: `Belum` / `Sedang dikerjakan` / `Review` / `Selesai` / `Terblokir`.
 
 ```
 ### T-xx: [BE] <METHOD /path>
-- Sumber kontrak: DESIGN_PLAN_<project>.md, bagian Kontrak API
+- Sumber kontrak: `API_CONTRACT_<project>.md`, endpoint E-xx (bila tidak ada kontrak terpisah: DESIGN_PLAN_<project>.md, bagian Kontrak API)
 - Aturan: request, response, dan kode error persis seperti kontrak.
   Aturan akses mengikuti security.md (S-xx).
 - Bukti selesai: endpoint diuji dengan contoh request/response dari kontrak
@@ -201,7 +207,7 @@ Status: `Belum` / `Sedang dikerjakan` / `Review` / `Selesai` / `Terblokir`.
 
 *Aturan tambahan:*
 - Satu tugas = satu halaman atau satu modul kecil, agar konteks agen tidak membengkak.
-- Tugas UI bergantung pada tugas Fondasi (tokens) dan tidak boleh mendahului tugas Database/Backend yang diperlukan datanya, **kecuali** dikerjakan dengan data statis dulu lalu dihubungkan di fase E (tulis ini di "Bergantung pada").
+- Tugas UI bergantung pada tugas Fondasi (tokens) dan tidak boleh mendahului tugas Database/Backend yang diperlukan datanya, **kecuali** dikerjakan dengan data statis atau mock dari kontrak API dulu lalu dihubungkan di fase E (tulis ini di "Bergantung pada").
 - Sertakan bagian "Riwayat perubahan" berisi tanggal dan ringkasan.
 
 **Mode pembaruan:** jika `task.md` sudah ada saat skill dipakai lagi, jangan buat ulang. Pertahankan status yang sudah ada, tambahkan tugas baru, perbarui status sesuai info dari user, dan catat di riwayat. Perlakuan yang sama berlaku untuk `security.md` yang sudah ada: tambahkan atau revisi, jangan timpa tanpa persetujuan.
@@ -217,9 +223,10 @@ Proyek: <nama proyek>
 1. `<folder-desain>/*.html`: tampilan setiap halaman. Ini hukum, bukan inspirasi.
 2. `<folder-desain>/DESIGN.md`: design tokens (warna, font, spasi, radius, gerak).
 3. `database.md`: skema database (TERKUNCI).
-4. `DESIGN_PLAN_<project>.md`: kontrak API, peta halaman, glosarium.
-5. `task.md`: daftar tugas dan urutan kerja.
-6. `security.md`: aturan keamanan.
+4. `API_CONTRACT_<project>.md`: kontrak API (bila ada). Request, response, dan kode error persis seperti kontrak.
+5. `DESIGN_PLAN_<project>.md`: peta halaman, glosarium, dan kontrak API bila tidak ada file kontrak terpisah.
+6. `task.md`: daftar tugas dan urutan kerja.
+7. `security.md`: aturan keamanan.
 
 Jika dua sumber bertentangan, ikuti urutan di atas dan laporkan pertentangannya.
 
@@ -242,13 +249,17 @@ Jika dua sumber bertentangan, ikuti urutan di atas dan laporkan pertentangannya.
 - Skema mengikuti `database.md` persis. Dilarang menambah/menghapus/mengubah tabel, kolom, atau relasi sendiri.
 - Perlu perubahan skema? Berhenti, jelaskan alasannya, tunggu persetujuan user.
 
+## Aturan API (bila ada `API_CONTRACT_<project>.md`)
+- Endpoint, request, response, dan kode error mengikuti kontrak persis. Dilarang menambah, menghapus, atau mengubah endpoint sendiri.
+- Perlu perubahan kontrak? Berhenti, jelaskan alasannya, tunggu persetujuan user.
+
 ## Aturan umum
 - Jangan menebak untuk hal yang bisa dibaca dari file. Jika informasi benar-benar tidak ada, tanyakan.
 - Jangan mengerjakan tugas di luar `task.md`.
 - Jangan menandai tugas Selesai sebelum checklist terpenuhi. Hanya user yang mengubah Review menjadi Selesai.
 ````
 
-Jika proyek tidak punya `database.md`, ganti butir 3 dengan rujukan ke bagian skema di `BACKEND_<project>.md`. Jika `AGENTS.md` sudah ada di proyek, gabungkan: tambahkan bagian yang belum ada, jangan timpa.
+Jika proyek tidak punya `database.md`, ganti butir 3 dengan rujukan ke bagian skema di `BACKEND_<project>.md`. Jika proyek tidak punya `API_CONTRACT_<project>.md`, hapus butir 4 dan bagian "Aturan API". Jika `AGENTS.md` sudah ada di proyek, gabungkan: tambahkan bagian yang belum ada, jangan timpa.
 
 ### Fase 6: Pengecekan konsistensi dan penutup
 
@@ -270,7 +281,8 @@ Jika proyek tidak punya `database.md`, ganti butir 3 dengan rujukan ke bagian sk
    - halaman P-xx yang punya UI tetapi tugasnya tidak punya `SUMBER DESAIN`, atau path file desainnya tidak ada
    - tugas UI tanpa checklist kesesuaian
    - tugas DB/BE yang tidak merujuk `database.md` atau kontrak API
-   - urutan tugas yang melanggar database-first
+   - urutan tugas yang melanggar database-first (kecuali urutan UI-first yang sudah disetujui user dan sesuai mode di kontrak)
+   - bila `API_CONTRACT_<project>.md` ada: ID `E-xx` di `FRONTEND`, `BACKEND`, atau tugas yang tidak ada di kontrak, endpoint di kontrak yang tidak dirujuk, atau bagian Kontrak API di Shared Contract yang memuat isi kontrak (seharusnya hanya rujukan)
    - `AGENTS.md` tidak ada, atau path di dalamnya tidak cocok dengan struktur proyek
 3. Perbaiki temuan, atau tanyakan ke user bila perlu keputusan. Catat hasilnya di bagian "Hasil pengecekan konsistensi" pada file induk.
 4. Serahkan semua file dan ringkas apa yang dihasilkan serta apa yang masih `[PERLU KONFIRMASI]`.
@@ -343,6 +355,7 @@ Ubah artifact yang disetujui menjadi berkas yang bisa dibuka di browser tanpa se
 - [ ] Design tokens identik di `UIUX`, `styles.css`, dan `FRONTEND`
 - [ ] Spesifikasi gerak ada di `UIUX`, library gerak tercantum di `techstack.md`, setiap efek punya fallback `prefers-reduced-motion`, dan token gerak identik di `UIUX`, `FRONTEND`, serta `DESIGN.md` bila ada
 - [ ] Kontrak API identik di Shared Contract, `FRONTEND`, dan `BACKEND`
+- [ ] Bila `API_CONTRACT_<project>.md` ada: Fase 3 hanya merujuk, tugas `[BE]` dan `[MOCK]` serta urutan fase mengikuti kontrak dan mode kerjanya (perubahan urutan sudah disetujui user), dan `AGENTS.md` memuat kontrak tepat setelah `database.md`
 - [ ] Skema database memakai istilah dari glosarium, dan dirujuk dari `database.md` bila ada (tidak didefinisikan ulang)
 - [ ] Semua kode dan struktur sesuai techstack
 - [ ] `task.md` memakai format baru: tiap tugas UI memuat SUMBER DESAIN, metode PORT, dan checklist kesesuaian; urutan fase Fondasi → Database → Backend → UI → Integrasi → Testing

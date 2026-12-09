@@ -2,6 +2,20 @@
 
 Versi mengikuti SemVer (MAJOR.MINOR.PATCH). Entri terbaru ada di paling atas.
 
+## [1.4.0] - 2026-12-09
+
+### Added
+- Input opsional `API_CONTRACT_<project>.md` (dari api-contract-builder) di Fase 0: versi, status, dan mode kerja (UI-first atau standar) dicatat; status `DRAFT` ditanyakan ke user sebelum lanjut.
+- Fase 3 bercabang: bila kontrak ada, kontrak tidak disusun ulang, bagian "Kontrak API" hanya berisi rujukan, kecocokan dengan peta halaman diperiksa dan selisihnya dilaporkan, perubahan kontrak diarahkan ke api-contract-builder.
+- `task.md`: bila kontrak ada, blok tugas `[MOCK]` dan `[BE]` dari kontrak dipakai apa adanya dan urutan fase mengikuti mode kerja. Mode UI-first (Fondasi, Mock, UI per halaman, Database, Backend, Integrasi, Testing dan keamanan) mengubah urutan wajib, sehingga perubahan urutan harus disetujui user lebih dulu.
+- `AGENTS.md`: butir sumber kebenaran baru `API_CONTRACT_<project>.md` tepat setelah `database.md`, dan bagian "Aturan API" (dilarang mengubah endpoint sendiri).
+- Pemeriksaan konsistensi Fase 6 dan butir daftar periksa untuk ID `E-xx` yang tidak ada di kontrak, endpoint yang tidak dirujuk, dan bagian Kontrak API yang memuat isi kontrak.
+
+### Changed
+- Pemeriksaan "urutan tugas yang melanggar database-first" mengecualikan urutan UI-first yang sudah disetujui user.
+- Pengecualian tugas UI yang boleh mendahului Backend kini mencakup mock dari kontrak API, selain data statis.
+- Penomoran butir sumber kebenaran di template `AGENTS.md` bergeser (DESIGN_PLAN jadi 5, task.md jadi 6, security.md jadi 7). Tanpa kontrak, butir 4 dan "Aturan API" dihapus.
+
 ## [1.3.0] - 2026-11-26
 
 ### Added
