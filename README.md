@@ -6,19 +6,19 @@ The full rules for changing this repository are in [AGENTS.md](AGENTS.md), which
 
 ## Skill list
 
-| Skill                                                                | Version | Status | Summary |
-| -------------------------------------------------------------------- | ------- | ------ | ------- |
-| [prd-builder](skills/prd-builder/)                                   | 1.0.0   | active | Builds a PRD from scratch through an interview; outputs `PRD_<project>.md` plus supporting files |
-| [techstack-recommender](skills/techstack-recommender/)               | 1.0.0   | active | Reads the PRD and recommends a tech stack; outputs `techstack.md` |
-| [database-builder](skills/database-builder/)                         | 1.0.0   | active | Designs the database from the PRD and techstack (entities, relations, ERD, tables, data security, seed data); outputs `database.md` |
-| [design-direction-builder](skills/design-direction-builder/)         | 1.0.0   | active | Proposes three design directions from the PRD and techstack, builds HTML mockups, and locks the chosen one into an official Stitch `DESIGN.md` |
-| [design-plan-builder](skills/design-plan-builder/)                   | 1.4.0   | active | Work plan for a website (UI/UX, Frontend, Backend) plus static HTML mockups |
-| [stitch-design-builder](skills/stitch-design-builder/)               | 2.0.0   | active | Turns a design plan or reference images into a ready-to-use package for Google Stitch |
-| [architecture-diagram-builder](skills/architecture-diagram-builder/) | 1.0.0   | active | Prepares data and prompts for Archify so a website or app architecture is readable by humans; outputs `ARCHITECTURE_<project>.md` plus HTML diagrams |
-| [e2e-test-builder](skills/e2e-test-builder/)                         | 1.0.0   | active | Builds a local E2E test plan and test files (UI, features, API, backend, database), with Docker or mock API and port recommendations; outputs `TEST-PLAN.md`, `RUN-ENV.md`, and Playwright tests |
-| [api-contract-builder](skills/api-contract-builder/)                 | 1.0.0   | active | Builds an API contract from the PRD, techstack, `database.md`, and page map, plus a UI-first mock strategy; outputs `API_CONTRACT_<project>.md` |
-| [website-workflow-coordinator](skills/website-workflow-coordinator/) | 1.0.0   | active | Coordinates the website skill chain: detects the project stage from existing files, routes to the next skill and the files to attach, and maps the impact of changes, without reading each skill one by one |
-
+| Skill                                                                | Version | Status | Summary                                                                                                                                                                                                                   |
+| -------------------------------------------------------------------- | ------- | ------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| [prd-builder](skills/prd-builder/)                                   | 1.0.0   | active | Builds a PRD from scratch through an interview; outputs `PRD_<project>.md` plus supporting files                                                                                                                          |
+| [techstack-recommender](skills/techstack-recommender/)               | 1.0.0   | active | Reads the PRD and recommends a tech stack; outputs `techstack.md`                                                                                                                                                         |
+| [database-builder](skills/database-builder/)                         | 1.0.0   | active | Designs the database from the PRD and techstack (entities, relations, ERD, tables, data security, seed data); outputs `database.md`                                                                                       |
+| [design-direction-builder](skills/design-direction-builder/)         | 1.0.0   | active | Proposes three design directions from the PRD and techstack, builds HTML mockups, and locks the chosen one into an official Stitch `DESIGN.md`                                                                            |
+| [design-plan-builder](skills/design-plan-builder/)                   | 1.4.0   | active | Work plan for a website (UI/UX, Frontend, Backend) plus static HTML mockups                                                                                                                                               |
+| [stitch-design-builder](skills/stitch-design-builder/)               | 2.0.0   | active | Turns a design plan or reference images into a ready-to-use package for Google Stitch                                                                                                                                     |
+| [architecture-diagram-builder](skills/architecture-diagram-builder/) | 1.0.0   | active | Prepares data and prompts for Archify so a website or app architecture is readable by humans; outputs `ARCHITECTURE_<project>.md` plus HTML diagrams                                                                      |
+| [e2e-test-builder](skills/e2e-test-builder/)                         | 1.0.0   | active | Builds a local E2E test plan and test files (UI, features, API, backend, database), with Docker or mock API and port recommendations; outputs `TEST-PLAN.md`, `RUN-ENV.md`, and Playwright tests                          |
+| [api-contract-builder](skills/api-contract-builder/)                 | 1.0.0   | active | Builds an API contract from the PRD, techstack, `database.md`, and page map, plus a UI-first mock strategy; outputs `API_CONTRACT_<project>.md`                                                                           |
+| [website-workflow-coordinator](skills/website-workflow-coordinator/) | 1.0.0   | active | Coordinates the website skill chain: detects the project stage from existing files, routes to the next skill and the files to attach, and maps the impact of changes, without reading each skill one by one               |
+| [security-auditor](skills/security-auditor/)                         | 1.0.0   | active | Audits the code a coding agent built against `security.md`, `API_CONTRACT_<project>.md`, `database.md`, and `techstack.md`; outputs `SECURITY_REPORT_<project>.md`, parallel-safe `SEC-xx` fix tasks, and a restore point |
 > The **Version** column must always equal the top entry of that skill's `CHANGELOG.md`.
 
 ## How this repository works
@@ -70,19 +70,19 @@ Stages 3, 7, and 8 are optional, and so are the database and API contract stages
 
 ### Stages, inputs, and outputs
 
-| # | Skill | Needs | Produces |
-| - | ----- | ----- | -------- |
-| 1 | `prd-builder` | the idea | `PRD_<project>.md` |
-| 2 | `techstack-recommender` | PRD | `techstack.md` |
-| 3 | `design-direction-builder` (optional) | PRD, techstack | `design-direction.md`, `mockup-arah-a/b/c.html`, `DESIGN.md` |
-| 4 | `database-builder` | PRD, techstack | `database.md` |
-| 5 | `api-contract-builder` | PRD, techstack, and strongly advised `database.md` | `API_CONTRACT_<project>.md` |
-| 6 | `design-plan-builder` | PRD, techstack; optionally `DESIGN.md`, the design folder, `database.md`, the API contract | `DESIGN_PLAN_`, `UIUX_`, `FRONTEND_`, `BACKEND_<project>.md`, `security.md`, `task.md`, `AGENTS.md`, `mockups/` |
-| 7 | `stitch-design-builder` (optional) | a UI/UX plan, old Stitch prompts or `DESIGN.md`, or reference images | `00-konsistensi-aset-style.md`, `01-design-audit.md`, `02-stitch-prompt-<role>.md`, `DESIGN.md`, optional `html/` |
-| - | Build (no skill) | `AGENTS.md`, `task.md`, and the documents they point to | the website, built by a coding agent |
-| 8 | `architecture-diagram-builder` (optional) | PRD, techstack, and `database.md` for data-flow diagrams | `ARCHITECTURE_<project>.md`, Archify prompts or HTML diagrams |
-| 9 | `e2e-test-builder` | any of the PRD, design plan, schema, techstack, or the repository | `TEST-PLAN.md`, `RUN-ENV.md`, `tests/e2e/`, `RUN-E2E.md`, `TEST-REPORT.md` template |
-
+| #   | Skill                                                         | Needs                                                                                                   | Produces                                                                                                          |
+| --- | ------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------- |
+| 1   | `prd-builder`                                                 | the idea                                                                                                | `PRD_<project>.md`                                                                                                |
+| 2   | `techstack-recommender`                                       | PRD                                                                                                     | `techstack.md`                                                                                                    |
+| 3   | `design-direction-builder` (optional)                         | PRD, techstack                                                                                          | `design-direction.md`, `mockup-arah-a/b/c.html`, `DESIGN.md`                                                      |
+| 4   | `database-builder`                                            | PRD, techstack                                                                                          | `database.md`                                                                                                     |
+| 5   | `api-contract-builder`                                        | PRD, techstack, and strongly advised `database.md`                                                      | `API_CONTRACT_<project>.md`                                                                                       |
+| 6   | `design-plan-builder`                                         | PRD, techstack; optionally `DESIGN.md`, the design folder, `database.md`, the API contract              | `DESIGN_PLAN_`, `UIUX_`, `FRONTEND_`, `BACKEND_<project>.md`, `security.md`, `task.md`, `AGENTS.md`, `mockups/`   |
+| 7   | `stitch-design-builder` (optional)                            | a UI/UX plan, old Stitch prompts or `DESIGN.md`, or reference images                                    | `00-konsistensi-aset-style.md`, `01-design-audit.md`, `02-stitch-prompt-<role>.md`, `DESIGN.md`, optional `html/` |
+| -   | Build (no skill)                                              | `AGENTS.md`, `task.md`, and the documents they point to                                                 | the website, built by a coding agent                                                                              |
+| 8   | `architecture-diagram-builder` (optional)                     | PRD, techstack, and `database.md` for data-flow diagrams                                                | `ARCHITECTURE_<project>.md`, Archify prompts or HTML diagrams                                                     |
+| 9   | `e2e-test-builder`                                            | any of the PRD, design plan, schema, techstack, or the repository                                       | `TEST-PLAN.md`, `RUN-ENV.md`, `tests/e2e/`, `RUN-E2E.md`, `TEST-REPORT.md` template                               |
+| 10  | `security-auditor` (runs after the build, before or with E2E) | the built code, plus `security.md`, API contract, `database.md`, `techstack.md`, `AGENTS.md`, `task.md` | `SECURITY_REPORT_<project>.md`, `SEC-xx` fix tasks, `RESTORE_POINT.md`                                            |
 Architecture diagrams are for people only. The coding agent follows `AGENTS.md` and `task.md`, never the diagrams. `e2e-test-builder` writes tests but does not run them; tests count as passing only after a real run reports it.
 
 ### Choosing the design source: Stitch first or plan first
