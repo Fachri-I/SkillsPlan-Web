@@ -1,5 +1,14 @@
 # Changelog: security-auditor
 
+## [1.1.0] - 2026-12-16
+
+### Added
+- Section "Pre-deploy runtime checks and fix-task format" in `SKILL.md`.
+- `references/predeploy-runtime-checks.md`: checks PD-01 to PD-08 (browser-exposed secrets, environment variable types and scopes, security parameters under production limits, origin and CSRF rules, CORS, error and loading states, error logging, default or debug routes).
+
+### Changed
+- `SEC-xx` fix tasks now include the execution card (`Baca`, `Lingkup`, `Verifikasi`, `Tingkat`, `Paralel`) so each can be sent to a coding agent as one prompt.
+
 ## [1.0.0] - 2026-12-09
 
 ### Added

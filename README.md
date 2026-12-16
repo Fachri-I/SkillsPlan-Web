@@ -19,7 +19,7 @@ The full rules for changing this repository are in [AGENTS.md](AGENTS.md), which
 | [e2e-test-builder](skills/e2e-test-builder/)                         | 1.1.0   | active | Builds a local E2E test plan and test files (UI, features, API, backend, database), with Docker or mock API and port recommendations; outputs `TEST-PLAN.md`, `RUN-ENV.md`, and Playwright tests                          |
 | [api-contract-builder](skills/api-contract-builder/)                 | 1.1.0   | active | Builds an API contract from the PRD, techstack, `database.md`, and page map, plus a UI-first mock strategy; outputs `API_CONTRACT_<project>.md`                                                                           |
 | [website-workflow-coordinator](skills/website-workflow-coordinator/) | 1.0.0   | active | Coordinates the website skill chain: detects the project stage from existing files, routes to the next skill and the files to attach, and maps the impact of changes, without reading each skill one by one               |
-| [security-auditor](skills/security-auditor/)                         | 1.0.0   | active | Audits the code a coding agent built against `security.md`, `API_CONTRACT_<project>.md`, `database.md`, and `techstack.md`; outputs `SECURITY_REPORT_<project>.md`, parallel-safe `SEC-xx` fix tasks, and a restore point |
+| [security-auditor](skills/security-auditor/)                         | 1.1.0   | active | Audits the code a coding agent built against `security.md`, `API_CONTRACT_<project>.md`, `database.md`, and `techstack.md`; outputs `SECURITY_REPORT_<project>.md`, parallel-safe `SEC-xx` fix tasks, and a restore point |
 > The **Version** column must always equal the top entry of that skill's `CHANGELOG.md`.
 
 ## How this repository works

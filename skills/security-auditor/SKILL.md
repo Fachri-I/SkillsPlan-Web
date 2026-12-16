@@ -124,3 +124,24 @@ If a previous `SECURITY_REPORT_*.md` exists, read it first, keep finding IDs sta
 - `references/stack-notes.md`: what to look for in common stacks (Next.js, Express/Node, Laravel, Django/FastAPI, Supabase/Firebase, Prisma/ORMs, Docker). Read the section for the project's stack.
 - `references/report-template.md`: report layout, fix-task block, restore point format, Indonesian labels.
 - `scripts/scan_code.py`: mechanical lead finder.
+
+## Pre-deploy runtime checks and fix-task format (added in 1.1.0)
+
+Run these in addition to the normal audit when the project is about to deploy, or when a bug appears only in production. Details and check IDs `PD-01` to `PD-08`: `references/predeploy-runtime-checks.md`.
+
+- Environment and secrets: variables exposed to the browser, variable types and scopes in the host, secrets in the repository or logs.
+- Security parameters under real limits: hashing cost, token lifetimes and rate limits are the production values in tests as well, and they fit the host's memory and time limits.
+- Origin, CSRF and CORS: state-changing methods are protected, while a plain GET without an Origin header, server-side calls and health checks still work.
+- Failure paths: error and loading states do not leak details or hang; error logs keep useful fields and no secrets or personal data.
+- Leftovers: default or debug routes, mock flags and placeholder pages are not reachable in production.
+
+Every `SEC-xx` fix task now carries the execution card used by the rest of the chain, so that it can be turned into a single prompt for a coding agent:
+
+```
+- Baca: <SECURITY_REPORT finding, the S-xx rule, the files involved; at most 6 items>
+- Lingkup: <allowed paths> | dilarang: <everything else, locked documents>
+- Verifikasi: <regression test that fails before and passes after; commands>
+- Tingkat: <M or H>   Paralel: <ya (grup) | tidak>
+```
+
+Tasks that touch the same file or config are never marked parallel-safe.
