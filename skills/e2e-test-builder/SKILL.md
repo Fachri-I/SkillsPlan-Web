@@ -101,3 +101,16 @@ Untuk pekerjaan panjang, akhiri setiap respons dengan blok "Restore point" kumul
 - Tes ditulis tanpa bisa dijalankan di chat; kualitas terbukti setelah dijalankan lokal. Gunakan loop perbaikan di Langkah 8.
 - Aplikasi mobile native butuh alat lain (Appium, Maestro); skill ini fokus ke website.
 - Visual regression butuh baseline pertama: tes pertama membuat screenshot acuan, bukan menguji.
+
+## Production-like smoke, parity and visual evidence (added in 1.1.0)
+
+Reason: in real projects, the bugs that cost the most time appeared only after the mock was replaced by the real API and after deploy, and "the UI matches the design" was reported by an agent while the browser showed something else. Add these to every test plan; they do not replace the existing matrix.
+
+1. **Run mode `prod-like`.** In `RUN-ENV.md` add a mode that builds with the production data-source setting (real API, no mock flag), against a real test database or a staging project, with production security parameters (hashing cost, token lifetimes, rate limits). If it cannot run locally, say which checks remain unproven.
+2. **Parity specs.** When the project is UI-first with a mock, plan `tests/parity/`: the same cases per endpoint (at least `sukses`, `validasi`, `tidak-berwenang`, `tidak-ditemukan`) run against the mock client and the real API client, asserting identical envelope, `meta`, pagination and error bodies. Source: `API_CONTRACT_<project>.md` section 7.4.
+3. **Smoke journey.** Template `templates/specs/prod-smoke.spec.ts`: server identity, GET without an Origin header, root is not a placeholder, login then one read and one write then logout, and an auth screen that shows an error state when the API fails.
+4. **Visual evidence.** Template `templates/specs/visual-evidence.spec.ts`: screenshots at the design's mobile and desktop widths, no horizontal overflow, and computed-style assertions for the few properties that define the design (radius, border, color token). Use assertions when the model that will run the tests cannot see images.
+5. **Keyboard pass.** One spec that reaches each interactive component with Tab and activates it with Enter and Space.
+6. **Report them separately.** In `TEST-PLAN.md` list these as P0 groups named `prod-like smoke`, `parity`, `visual evidence`, and `keyboard`. Tests are still never claimed as passing until a real run reports it.
+
+Details and failure classes: `references/production-smoke-and-visual-evidence.md`.
