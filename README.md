@@ -62,7 +62,8 @@ flowchart TD
     ST --> DB["4. database-builder<br/>database.md"]
     DB --> API["5. api-contract-builder<br/>API_CONTRACT_project.md"]
     API --> DP["6. design-plan-builder, final or update run<br/>task.md, AGENTS.md, security.md"]
-    DP --> BUILD["Build: coding agent<br/>reads AGENTS.md, then task.md"]
+    DP --> HAND["11. dev-handoff-builder<br/>prompts per task, STATE.md"]
+    HAND --> BUILD["Build: coding agent<br/>reads AGENTS.md, then task.md"]
     BUILD --> E2E["9. e2e-test-builder<br/>test plan and Playwright tests"]
     DP -. optional .-> ARCH["8. architecture-diagram-builder<br/>diagrams for humans"]
 ```
@@ -80,7 +81,7 @@ Stages 3, 7, and 8 are optional, and so are the database and API contract stages
 | 5   | `api-contract-builder`                                        | PRD, techstack, and strongly advised `database.md`                                                      | `API_CONTRACT_<project>.md`                                                                                       |
 | 6   | `design-plan-builder`                                         | PRD, techstack; optionally `DESIGN.md`, the design folder, `database.md`, the API contract              | `DESIGN_PLAN_`, `UIUX_`, `FRONTEND_`, `BACKEND_<project>.md`, `security.md`, `task.md`, `AGENTS.md`, `mockups/`   |
 | 7   | `stitch-design-builder` (optional)                            | a UI/UX plan, old Stitch prompts or `DESIGN.md`, or reference images                                    | `00-konsistensi-aset-style.md`, `01-design-audit.md`, `02-stitch-prompt-<role>.md`, `DESIGN.md`, optional `html/` |
-| -   | Build (no skill)                                              | `AGENTS.md`, `task.md`, and the documents they point to                                                 | the website, built by a coding agent                                                                              |
+| 11  | dev-handoff-builder                                           | AGENTS.md, task.md and the documents they cite                                                          | PROMPTS_<project>_<batch>.md, STATE.md; prompts per task for the coding agent, batch by batch                     |
 | 8   | `architecture-diagram-builder` (optional)                     | PRD, techstack, and `database.md` for data-flow diagrams                                                | `ARCHITECTURE_<project>.md`, Archify prompts or HTML diagrams                                                     |
 | 9   | `e2e-test-builder`                                            | any of the PRD, design plan, schema, techstack, or the repository                                       | `TEST-PLAN.md`, `RUN-ENV.md`, `tests/e2e/`, `RUN-E2E.md`, `TEST-REPORT.md` template                               |
 | 10  | `security-auditor` (runs after the build, before or with E2E) | the built code, plus `security.md`, API contract, `database.md`, `techstack.md`, `AGENTS.md`, `task.md` | `SECURITY_REPORT_<project>.md`, `SEC-xx` fix tasks, `RESTORE_POINT.md`                                            |
@@ -114,6 +115,10 @@ Never use Stitch screens and plan mockups as the source of truth for the same pa
 
 UI-first changes the default order, so the user must approve the new order before `task.md` is written. It also requires `database.md` to be locked before the API contract is approved.
 
+### Build phase: chat model plus coding agent
+
+`dev-handoff-builder` runs the build phase as a loop. A chat model reads the project, finds conflicts in the plan, splits `task.md` into batches, and writes one self-contained prompt per task. A coding agent runs each prompt in a fresh session. The user verifies, reports back, and moves a task from `Review` to `Selesai`. After each batch a `STATE.md` checkpoint is written so work can continue in another chat or account. It is designed for free-tier models: short prompts, a model tier per task, and a manual fallback when a provider is down.
+
 ### Approval gates and document statuses
 
 - Every skill pauses for the user's approval at defined points, for example after the PRD summary, the entity list, the endpoint list, the feature list and page map, or the mockup preview. Skills do not skip these gates.
@@ -136,6 +141,7 @@ A change belongs to the skill that owns the document. Run that skill in update m
 | Database schema | `database-builder`, then `api-contract-builder`, `design-plan-builder`, diagrams, E2E tests |
 | API contract | `api-contract-builder`, then `design-plan-builder`, E2E tests |
 | Design tokens or visual direction | `design-direction-builder` or `stitch-design-builder`, then `design-plan-builder` |
+| A rule, schema or visual style changes after building started | the owning skill in update mode, then plan-validator (change-request mode) if installed, then dev-handoff-builder to reopen affected tasks |
 
 ### Using the coordinator skill
 
