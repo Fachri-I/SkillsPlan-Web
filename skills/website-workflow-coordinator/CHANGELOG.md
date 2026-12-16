@@ -1,5 +1,14 @@
 # Changelog
 
+## [1.1.0] - 2026-12-16
+
+### Added
+- Route to the new skill `dev-handoff-builder`: pipeline row 11, triage row, registry row, flow card 11, path H (build phase with a chat model and a coding agent), stage detection for `STATE.md` and `PROMPTS_*.md`, hand-off checklist row, change-impact row for mid-build changes, known gaps 9 and 10.
+
+### Changed
+- Registry versions: design-plan-builder 1.5.0, api-contract-builder 1.1.0, e2e-test-builder 1.1.0.
+- Build stage description now prefers dev-handoff-builder; plan-validator noted as living in `plugins/` and not yet in the registry.
+
 ## [1.0.0] - 2026-12-08
 
 ### Added

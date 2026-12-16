@@ -1,6 +1,6 @@
 ---
 name: website-workflow-coordinator
-description: Routes work across the website-planning skill chain of the claude-skills-website repo (prd-builder, techstack-recommender, design-direction-builder, database-builder, api-contract-builder, design-plan-builder, stitch-design-builder, architecture-diagram-builder, e2e-test-builder) without reading each skill first. Use whenever the user asks which skill to run next, where a website or app project stands, in what order the skills run, how to start a new project, which files to hand to the next skill, how a change (feature, stack, schema, design) ripples through the planning documents, whether to go UI-first with a mock API or backend-first, or how to resume a project in another Claude account. Does not do any stage's work itself; it picks the route, names the next skill and the files to attach, then hands off.
+description: Routes work across the website-planning skill chain of the claude-skills-website repo (prd-builder, techstack-recommender, design-direction-builder, database-builder, api-contract-builder, design-plan-builder, stitch-design-builder, architecture-diagram-builder, e2e-test-builder, dev-handoff-builder) without reading each skill first. Use whenever the user asks which skill to run next, where a website or app project stands, in what order the skills run, how to start a new project, which files to hand to the next skill, how a change (feature, stack, schema, design) ripples through the planning documents, whether to go UI-first with a mock API or backend-first, how to resume a project in another Claude account, or how to run the build phase with per-task prompts for a coding agent. Does not do any stage's work itself; it picks the route, names the next skill and the files to attach, then hands off.
 ---
 
 # Website Workflow Coordinator
@@ -43,10 +43,11 @@ Hard needs stop the stage; soft needs only reduce quality. "Gate" is what must h
 | 7 | stitch-design-builder | any one of: UI/UX plan, old prompts or DESIGN.md, reference images | `00-` to `02-` files, `DESIGN.md`, optional `html/` | `check.py` and `lint_design.py` clean; user builds screens in Google Stitch |
 | 8 | architecture-diagram-builder | PRD, techstack (database.md for data flow and lifecycle) | `ARCHITECTURE_<project>.md`, Archify prompts or HTML | user approves the spec before drawing |
 | 9 | e2e-test-builder | any of PRD, design plan, schema, techstack, repo | `TEST-PLAN.md`, `RUN-ENV.md`, Playwright files, `RUN-E2E.md` | tests are only "passing" after real execution reports |
+| 11 | dev-handoff-builder | `AGENTS.md`, `task.md`, and the documents they cite | `PROMPTS_<project>_<batch>.md`, `STATE.md` | user approves the project brief and the batch plan; user verifies each batch before the next starts |
 
-Between stages 6 and 9 sits the **build stage**, which is not a skill: a coding agent (opencode) implements the project by following `AGENTS.md` then `task.md`. The coordinator only tracks it.
+Between stages 6 and 9 sits the **build stage**, where a coding agent (opencode or similar) implements the project. The preferred way is stage 11, `dev-handoff-builder`: a chat model compiles each `task.md` block into one prompt per task, batch by batch, and the agent follows that prompt. Pointing the agent straight at `AGENTS.md` then `task.md` still works, but on free-tier models it needs per-task prompts to stay faithful to the plan. The coordinator only tracks the build stage.
 
-Typical order for a new project: 1 → 2 → (3) → design source → 4 → 5 → 6 → build → (8) → 9. Parentheses mean "only if needed". "Design source" is decided by the PRD sufficiency check (`references/workflow-paths.md`, path D): if the PRD already represents the screens, stage 7 (Stitch) comes first and stage 6 runs after 4 and 5; if not, stage 6 runs first, then 7, then 4 and 5, then stage 6 again in update mode. The coordinator assesses the PRD; the user decides.
+Typical order for a new project: 1 → 2 → (3) → design source → 4 → 5 → 6 → build (11) → (8) → 9. Parentheses mean "only if needed". "Design source" is decided by the PRD sufficiency check (`references/workflow-paths.md`, path D): if the PRD already represents the screens, stage 7 (Stitch) comes first and stage 6 runs after 4 and 5; if not, stage 6 runs first, then 7, then 4 and 5, then stage 6 again in update mode. The coordinator assesses the PRD; the user decides.
 
 ## Triage: what is the user asking?
 
@@ -59,6 +60,7 @@ Typical order for a new project: 1 → 2 → (3) → design source → 4 → 5 �
 | "I changed Y" (feature, stack, schema, contract, design) | Use the change impact map, list the skills to re-run in update mode, in order |
 | "Resume in another account" | Produce or read the workflow tracker (`references/workflow-tracker-template.md`) |
 | "Is my PRD enough for Stitch?" | Run the sufficiency checklist (path D) on the attached PRD; state the verdict and missing items; let the user choose Stitch-first or plan-first |
+| Ready to start or continue development, wants prompts for the coding agent, a checkpoint, or help with an agent's bug report | Route to `dev-handoff-builder`; attach `AGENTS.md`, `task.md`, `STATE.md` if it exists, and the documents the next batch cites |
 | Asks to do a stage's work directly | Route to that skill; do not do it here |
 
 ### Routing questions for a new project

@@ -49,7 +49,7 @@ Shared vocabulary across skills: `F-xx` features, `P-xx` pages, `E-xx` endpoints
 - **Hands off to:** api-contract-builder (maps API fields to columns), design-plan-builder (`BACKEND_` refers to `database.md` instead of redefining it; `AGENTS.md` forbids agents from changing the schema), architecture-diagram-builder (data flow, lifecycle).
 - **Never overwrites** an existing `task.md`; proposes additional tasks.
 
-## 5. api-contract-builder (1.0.0)
+## 5. api-contract-builder (1.1.0)
 
 - **Trigger signals:** "API contract", "endpoint list", "request and response spec", "mock API", "frontend-first", "frontend and backend need the same reference".
 - **Hard needs:** PRD and techstack. Strongly advised: `database.md`. Without it the user is warned about big revisions later; if the user insists, only an outline of entities and relations is used, every DB mapping is `[PERLU KONFIRMASI]`, and the contract cannot become `DISETUJUI` until the schema is locked. Soft: page map and F-xx, design folder, `security.md`.
@@ -60,9 +60,10 @@ Shared vocabulary across skills: `F-xx` features, `P-xx` pages, `E-xx` endpoints
 - **Produces:** `API_CONTRACT_<project>.md`.
 - **Update mode:** reads the existing contract, explains impact, updates endpoints, schemas, mock, and traceability together, bumps the contract version, updates the Mock column (`Belum`, `Ada`, `Diganti API asli`).
 - **Integration expectation:** if design-plan-builder runs afterwards, the contract is its input; the design plan's "Kontrak API" section only references the contract, and `FRONTEND_` and `BACKEND_` cite `E-xx` instead of copying.
+- **1.1.0 additions:** the mock must have the exact shape of the real API; template section 7.4 lists parity cases that run in every `[INT]` task; `[MOCK]` and `[BE]` blocks carry the execution card (`Baca`, `Lingkup`, `Verifikasi`, `Tingkat`, `Paralel`).
 - **Never overwrites** an existing `task.md`; proposes added tasks and order changes for approval.
 
-## 6. design-plan-builder (1.4.0)
+## 6. design-plan-builder (1.5.0)
 
 - **Trigger signals:** "work plan", "blueprint", "design plan", "UI/UX plus frontend plus backend plan", "task.md", "security.md", "AGENTS.md", user mentions `PRD_<project>.md` and `techstack.md`.
 - **Hard needs:** PRD and techstack (stops if missing). Needed if UI exists: the design folder (default `docs/Stitch-design/`, HTML per page plus `DESIGN.md`). Optional: `database.md`, `API_CONTRACT_<project>.md`, `DESIGN.md` from design-direction-builder, user-flow, brand guide, existing `task.md` and `security.md`.
@@ -72,6 +73,7 @@ Shared vocabulary across skills: `F-xx` features, `P-xx` pages, `E-xx` endpoints
 - **Produces:** `DESIGN_PLAN_<project>.md`, `UIUX_<project>.md`, `FRONTEND_<project>.md`, `BACKEND_<project>.md`, `AGENTS.md`, `task.md`, `security.md`, `mockups/` (index, `styles.css`, one HTML per page).
 - **Update mode:** existing `task.md`, `security.md`, and `AGENTS.md` are updated and merged, never overwritten without approval. Statuses already in `task.md` are preserved.
 - **Hands off to:** the coding agent (opencode) via `AGENTS.md` then `task.md`; optionally stitch-design-builder (UI/UX plan as input); architecture-diagram-builder; e2e-test-builder.
+- **1.5.0 additions:** every task block has an execution card (`Baca`, `Lingkup`, `Verifikasi`, `Tingkat`, `Paralel`) while the summary table keeps its columns; new task tags `[FND]`, `[INT]`, `[TEST]`, `[SEC]`, `[DEP]`; a final phase G Deploy; `AGENTS.md` gains anti-slop rules, a report format and a rule that design changes are reported instead of written as delta documents; update mode ties mid-build changes to the owning skill and reopens affected finished tasks.
 - **Version note:** contract integration exists from 1.4.0. With an older installed version (1.3.0 or lower) the skill derives its own contract and ignores `API_CONTRACT_<project>.md`; tell the user to update the skill first.
 
 ## 7. stitch-design-builder (2.0.0)
@@ -93,7 +95,7 @@ Shared vocabulary across skills: `F-xx` features, `P-xx` pages, `E-xx` endpoints
 - **Produces:** `ARCHITECTURE_<project>.md`, `archify-prompts.md` (when Archify is unavailable), `diagrams/<type>-<project>.html` (when it ran).
 - **Maintenance note:** diagrams must be regenerated when stack, database, or business flow changes.
 
-## 9. e2e-test-builder (1.0.0)
+## 9. e2e-test-builder (1.1.0)
 
 - **Trigger signals:** "test the whole website", "E2E", "Playwright", "check data is saved in the database", "port conflict", "run a live server with docker or mock API".
 - **Nature:** produces test plans and test files; it does not run tests (no browser, network, or running app in chat). Never claim tests pass without a real execution report. Execution is done by a coding agent or the user locally.
@@ -102,3 +104,16 @@ Shared vocabulary across skills: `F-xx` features, `P-xx` pages, `E-xx` endpoints
 - **Produces:** `TEST-PLAN.md`, `RUN-ENV.md`, `tests/e2e/**`, `RUN-E2E.md`, `TEST-REPORT.md` template.
 - **Principles worth carrying into routing:** tests use a separate test database; verify the server identity before judging the UI; selectors need `data-testid` where roles and labels do not suffice (listed as code-change requests); mock mode cannot test backend and database.
 - **Hands off to:** the coding agent or user for execution; failures go back to the coding agent as fix tasks.
+- **1.1.0 additions:** `prod-like` run mode, parity specs (same cases against mock and real API), a smoke journey, visual evidence at mobile and desktop widths, and a keyboard pass; templates `prod-smoke.spec.ts` and `visual-evidence.spec.ts`. Still never run by Claude in chat.
+
+---
+
+## 11. dev-handoff-builder (1.0.0)
+
+- **Trigger signals:** "make prompts for the agent", "next task prompt", "continue to the next stage", "checkpoint", "restore point", "the agent says it is done but it is wrong", "which free model for this task", "start development", onboarding a project into a fresh chat before coding.
+- **Hard needs:** `AGENTS.md` and `task.md` (from design-plan-builder), plus the documents they cite. If either is missing it stops and routes to design-plan-builder; it does not invent a task list. Soft: `STATE.md` (resume mode).
+- **How it works:** 0 detect state or resume, ask once for coding agent, model roster and whether to save prompts in the repo; 1 onboarding: a Project Brief of at most 20 lines plus a pre-flight conflict scan (missing paths, one fact stated two ways, impossible orders, undecided items) reported as decision cards `D-xx`; 2 batch plan (a phase or a slice the user names, tier per task, parallel groups); 3 batch prompt file with one self-contained prompt per task (read-list of at most 6 items, scope fence, rules, steps, verification commands, report format); 4 review loop (pass candidate, fix prompt, decision card, plan change, environment or provider problem; escalate or split after two failures); 5 batch gate and `STATE.md` checkpoint; 6 mid-build changes (no delta documents, owning skill updates the canonical document, reopen affected tasks, token-first for style changes); 7 go-live checklist.
+- **Gates:** the user approves the brief and answers blocking decisions, approves the batch plan, verifies each batch before the next prompts are written, and is the only one who sets `Selesai`.
+- **Produces:** `PROMPTS_<project>_<batch>.md`, `STATE.md` (about 6 KB, cumulative, with a light variant when a usage limit is near).
+- **Hands off to:** security-auditor and e2e-test-builder after a batch or at the end; the owning skill when a document must change; back to itself for the next batch.
+- **Boundaries:** it does not write the application code, never claims that a check passed without the user's real output, and never invents commands, paths, scripts or model limits.

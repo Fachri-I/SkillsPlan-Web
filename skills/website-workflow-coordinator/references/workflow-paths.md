@@ -20,6 +20,8 @@ Map the files the user attached (or names in pasted text) to project state.
 | `ARCHITECTURE_<project>.md`, `archify-prompts.md`, `diagrams/` | Architecture diagram stage done (humans only) |
 | `TEST-PLAN.md`, `RUN-ENV.md`, `tests/e2e/`, `RUN-E2E.md`, `TEST-REPORT.md` | E2E stage prepared; `TEST-REPORT.md` filled means tests were really executed |
 | `WORKFLOW_<project>.md` | A coordinator tracker; trust it for decisions, but verify against the files |
+| `STATE.md` | Build stage run with dev-handoff-builder; read its position, locked decisions and open items, and verify against `task.md` |
+| `PROMPTS_<project>_<batch>.md` | Prompts of one build batch already written; check `task.md` statuses to see how far the batch got |
 
 Two skills write `DESIGN.md`. If it exists, never ask for a new one; route to the skill that will complete or consume it.
 
@@ -90,6 +92,12 @@ Only two skills accept code or repo as input: architecture-diagram-builder (READ
 
 Use the change impact map below.
 
+### H. Build phase with a chat model and a coding agent (free-tier friendly)
+
+After design-plan-builder: dev-handoff-builder, batch by batch. Typical batches follow the mode: UI-first = Foundation + Mock → UI → Database + Backend → Integration → Test and security → Deploy; standard = Foundation → Database → Backend → UI → Integration → Test and security → Deploy. The user may name their own batch, for example "finish the frontend first".
+
+Loop per batch: batch plan, one prompt per task, the agent works in a fresh session per task, the user verifies, fix or decision prompts as needed, then a `STATE.md` checkpoint before the next batch. Run security-auditor and e2e-test-builder against a production-like configuration before the Deploy batch. For a change in the middle of the build, use the change impact map, then dev-handoff-builder step 6 to reopen the affected tasks.
+
 ## 3. Skip rules and their cost
 
 | Skippable | Allowed when | Cost of skipping |
@@ -116,6 +124,7 @@ A change belongs to the skill that owns the document. Re-run that skill in its u
 | Design tokens or visual direction | design-direction-builder or stitch-design-builder (`DESIGN.md`) → design-plan-builder (`UIUX_`, tokens, mockups, UI tasks) → Stitch screens regenerated if used | Tokens are locked after mockup approval; changing them needs user approval |
 | New pages | design-plan-builder (page map and UI/UX) → stitch-design-builder if Stitch is used → api-contract-builder (new endpoints) → database-builder if new data | |
 | Security rules | design-plan-builder (`security.md`, never overwritten without approval) → e2e access-control specs | |
+| A rule, schema or visual style changes after building started | The owning skill in update mode (never a delta document beside the canonical one) → plan-validator in change-request mode (when installed) → dev-handoff-builder step 6: reopen affected tasks, regenerate their prompts, style changes token-first | Finished tasks touched by the change return to `task.md` with a reason |
 
 ## 5. Hand-off checklists
 
@@ -131,8 +140,9 @@ For each transition, tell the user which files to attach and which decisions to 
 | stitch-design-builder | `UIUX_<project>.md` or old prompts or `DESIGN.md` or reference images | roles, which prompts were already done, which old ticks to ignore |
 | architecture-diagram-builder | PRD, `techstack.md`, `database.md`, `BACKEND_`, `DESIGN_PLAN_` | diagram types, reader, key sequence scenario |
 | e2e-test-builder | PRD, design plan page list, `database.md`, `techstack.md`, `AGENTS.md` or `task.md`, or repo | run commands, ports in use, test database strategy, roles and test accounts, external services |
+| dev-handoff-builder | `AGENTS.md`, `task.md`, `STATE.md` if it exists, and the documents the next batch cites (`techstack.md`, `database.md`, `API_CONTRACT_<project>.md`, `DESIGN.md`, design folder, `security.md`) | coding agent in use, model roster and limits, which batch is next, decisions already taken |
 
-Build stage (no skill): give the coding agent the project root containing `AGENTS.md`, `task.md`, `DESIGN.md`, the design folder, `database.md`, `API_CONTRACT_<project>.md`, `DESIGN_PLAN_<project>.md`, and `security.md`. The architecture diagram is not part of that bundle.
+Build stage: preferred route is dev-handoff-builder (path H). Without it, give the coding agent the project root containing `AGENTS.md`, `task.md`, `DESIGN.md`, the design folder, `database.md`, `API_CONTRACT_<project>.md`, `DESIGN_PLAN_<project>.md`, and `security.md`. The architecture diagram is not part of that bundle.
 
 ## 6. Known gaps and open ambiguities (snapshot)
 
@@ -143,6 +153,8 @@ Report these to the user when they matter; do not silently work around them.
 3. **Stitch input caveat.** stitch-design-builder lists a UI/UX plan, old prompts or `DESIGN.md`, or reference images as inputs, not a PRD alone (see path D).
 4. **`DESIGN.md` has two authors.** design-direction-builder creates it; stitch-design-builder preserves and completes it.
 5. **prd-builder's supporting-file offer overlaps** with later skills (see its card).
-6. **No validator in the repo.** Cross-document consistency is only checked inside each skill. A validator is planned but not available; do not claim consistency was validated across documents.
+6. **No validator in the registry.** Cross-document consistency is only checked inside each skill. plan-validator exists in `plugins/plan-validator` but is not in this registry; until it is, do not claim consistency was validated across documents.
 7. **Language mix.** Most skills default to Indonesian outputs; stitch prompts and `DESIGN.md` are English. Mixed languages in one project are normal, not an error.
 8. **README version table can drift from the changelogs** (it did for two skills at the snapshot). Trust the changelogs.
+9. **Execution cards need design-plan-builder 1.5.0.** With an older `task.md`, dev-handoff-builder derives `Baca`, `Lingkup` and `Verifikasi` from the cited sources and tells the user, so `task.md` can be updated.
+10. **security-auditor has no row or card here yet** although it is in the repo README (10th skill). Add it in a separate change when its card is written.
