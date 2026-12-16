@@ -1,6 +1,6 @@
 ---
 name: plan-validator
-description: Validates the whole website/app planning package from the claude-skills-website skill chain (PRD, techstack, DESIGN.md, Stitch files, database.md, API_CONTRACT, DESIGN_PLAN/UIUX/FRONTEND/BACKEND, security.md, AGENTS.md, task.md, mockups, E2E plans) and writes a severity-ranked VALIDATION_REPORT_{project}.md with verdict, traceability gaps, cross-document contradictions, and a fix plan naming which skill to rerun. Use whenever the user wants to validate, audit, review, or cross-check project plan or design documents, asks if documents are consistent, complete, contradictory, or ready for a coding agent (opencode, Claude Code), or wants a final check before coding, even without saying "validator". Also trigger on Indonesian phrases like "validasi perancangan", "cek konsistensi dokumen", "audit PRD sampai task.md", "apakah rancangan siap dibangun". Read-only by default. Skill text is English; user-facing output follows the user's language.
+description: Validates the whole website/app planning package from the claude-skills-website skill chain (PRD, techstack, DESIGN.md, Stitch files, database.md, API_CONTRACT, DESIGN_PLAN/UIUX/FRONTEND/BACKEND, security.md, AGENTS.md, task.md, mockups, E2E plans) and writes a severity-ranked VALIDATION_REPORT_{project}.md with verdict, traceability gaps, cross-document contradictions, and a fix plan naming which skill to rerun. Use whenever the user wants to validate, audit, review, or cross-check project plan or design documents, asks if documents are consistent, complete, contradictory, or ready for a coding agent (opencode, Claude Code), or wants a final check before coding, even without saying "validator". Also trigger on Indonesian phrases like "validasi perancangan", "cek konsistensi dokumen", "audit PRD sampai task.md", "apakah rancangan siap dibangun". Also covers mid-build change requests and pre-deploy checks. Read-only by default. Skill text is English; user-facing output follows the user's language.
 ---
 
 # Plan Validator
@@ -57,7 +57,7 @@ python scripts/scan_artifacts.py <project-root> --json /tmp/scan.json
 Read the printed signals. If no shell is available, perform the same checks by reading the files; say in the report that the mechanical pass was done manually.
 
 ### Step 3. Validate by layer
-Work through the layers in `references/check-catalog.md` (L1 to L11). Read the catalog before starting. For each layer record `PASS`, `WARN`, `FAIL`, or `NOT VALIDATED`. Read documents fully where the check needs judgment (contradictions, naming drift, security gaps); use the scan only to point you to places.
+Work through the layers in `references/check-catalog.md` (L1 to L13). Read the catalog before starting. For each layer record `PASS`, `WARN`, `FAIL`, or `NOT VALIDATED`. Read documents fully where the check needs judgment (contradictions, naming drift, security gaps); use the scan only to point you to places.
 
 Large projects: validate layer by layer and keep a running findings list so context does not bloat. Do not paste whole documents into the report.
 
@@ -97,6 +97,17 @@ If a previous `VALIDATION_REPORT_*.md` exists, read it first and keep finding ID
 - Fix: <smallest change that resolves it>
 - Owner: api-contract-builder (update mode)   Needs user decision: no
 ```
+
+### Change-request mode
+Use when the plan changed after building started: the user says a rule, schema or visual style changed, or files such as `*perubahan*`, `*delta*`, `*addendum*` or a second copy of a canonical document sit beside it (scan `delta_document`). Check layer L12. The goal is one canonical document per subject.
+
+1. List the delta or duplicate documents and the canonical document each one amends.
+2. Compare every value the delta changes (names, counts, enums, limits, periods) against the canonical document and the other documents that cite it. A value stated two ways inside one document counts too.
+3. List the finished tasks affected by the change; they should appear in `task.md` as reopened with a reason.
+4. Route the fix to the owning skill in update mode (table in the report template). Do not merge locked documents yourself.
+
+### Pre-deploy mode
+Use before the first deploy or when a bug appears only after deploy. Check layer L13 against the documents and the code or configuration files the user provides. It validates that go-live checks are planned and that the plan does not contradict production needs. Runtime proof still belongs to `e2e-test-builder` and `security-auditor`; say so in the report.
 
 ## Restore point
 

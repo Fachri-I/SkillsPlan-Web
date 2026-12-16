@@ -159,6 +159,16 @@ def main():
         if r not in files:
             sig("missing_input", "INFO", r, "artifact not found; its layer may be NOT VALIDATED")
 
+    # ---- delta / addendum documents sitting beside canonical ones
+    delta_re = re.compile(r"(?i)(delta|perubahan|addendum|revisi|amendment)")
+    skip_names = {"changelog.md"}
+    for rel in all_files:
+        base = rel.split("/")[-1]
+        if base.lower().endswith(".md") and base.lower() not in skip_names and not classify(rel):
+            if delta_re.search(base):
+                sig("delta_document", "MAJOR", rel,
+                    "possible delta document beside canonical documents; confirm whether it conflicts with, or should be folded into, the canonical one")
+
     # ---- markers, status, version per file
     statuses = {}
     for r, lst in text.items():
@@ -333,6 +343,16 @@ def main():
                 sig("task_db_no_source", "MAJOR", "task.md " + tid, "DB task does not cite database.md")
             if tag in ("BE", "MOCK") and not re.search(r"API_CONTRACT|Kontrak API|API contract|DESIGN_PLAN", b, re.I):
                 sig("task_be_no_contract", "MAJOR", "task.md " + tid, "%s task does not cite the API contract" % tag)
+        no_verify = [k for k, (tg, _, b) in blk.items()
+                     if not re.search(r"(?i)verifikasi|verify|bukti selesai|done evidence", b)]
+        no_card = [k for k, (tg, _, b) in blk.items()
+                   if not (re.search(r"(?im)^\s*-\s*(baca|read)\s*:", b) and re.search(r"(?im)^\s*-\s*(lingkup|scope)\s*:", b))]
+        if no_verify:
+            sig("task_no_verify", "MINOR", "task.md", "no Verifikasi or Bukti selesai line: %s" % ", ".join(sorted(no_verify)))
+        if no_card:
+            sig("task_no_card", "INFO", "task.md", "no Baca and Lingkup lines (execution card): %s" % ", ".join(sorted(no_card)))
+        if tags_seq and "DEP" not in tags_seq:
+            sig("task_no_deploy", "INFO", "task.md", "no [DEP] go-live task; go-live checks are not planned")
         rows = {}
         for ln in tt.splitlines():
             if ln.startswith("|"):

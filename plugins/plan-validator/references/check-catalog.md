@@ -3,7 +3,7 @@
 Each check: ID, what to verify, default severity. "Scan" = `scan_artifacts.py` gives a lead; always confirm by reading. Skip checks whose artifacts are absent and mark the layer `NOT VALIDATED` when most checks are skipped.
 
 ## Contents
-L1 Intake and hygiene · L2 Traceability · L3 Naming and glossary · L4 Database · L5 API contract · L6 Design and tokens · L7 Frontend and Backend plans · L8 Security · L9 Executability (AGENTS.md, task.md) · L10 Test coverage · L11 Version drift
+L1 Intake and hygiene · L2 Traceability · L3 Naming and glossary · L4 Database · L5 API contract · L6 Design and tokens · L7 Frontend and Backend plans · L8 Security · L9 Executability (AGENTS.md, task.md) · L10 Test coverage · L11 Version drift · L12 Change-request drift · L13 Go-live readiness
 
 ## L1 Intake and hygiene
 | ID | Check | Sev |
@@ -109,6 +109,9 @@ L1 Intake and hygiene · L2 Traceability · L3 Naming and glossary · L4 Databas
 | L9-08 | Task granularity: no task spans several pages/modules | MINOR |
 | L9-09 | Instructions do not contradict each other (e.g. AGENTS says database locked while a task alters schema) | BLOCKER |
 | L9-10 | Change history section exists | MINOR |
+| L9-11 | Every task has an execution card: `Baca` (at most 6 items, section or ID level), `Lingkup` (allowed and forbidden paths), `Verifikasi` (real commands and evidence) (scan `task_no_verify`, `task_no_card`) | MINOR |
+| L9-12 | `Tingkat` (L, M or H) and `Paralel` are present; tasks in one parallel group do not share files, lockfile or config | MINOR |
+| L9-13 | `AGENTS.md` contains anti-slop rules and a report format, and says that design changes are reported, not written as delta documents | MINOR |
 
 ## L10 Test coverage (only if e2e artifacts exist)
 | ID | Check | Sev |
@@ -124,3 +127,24 @@ L1 Intake and hygiene · L2 Traceability · L3 Naming and glossary · L4 Databas
 | L11-01 | Downstream docs cite the version/status of upstream docs they were built from, and it still matches | MAJOR |
 | L11-02 | Change history dates are consistent with statuses (locked before approved is a finding) | MINOR |
 | L11-03 | Old copies of the same artifact (v1/v2 DESIGN.md, duplicate AGENTS.md) are identified and one is declared authoritative | MAJOR |
+
+## L12 Change-request drift
+| ID | Check | Sev |
+|---|---|---|
+| L12-01 | No delta, addendum or "changes" document sits beside a canonical document without being folded in (scan `delta_document`) | MAJOR |
+| L12-02 | Each value changed by a delta (names, counts, enums, limits, periods) is identical in the canonical document and every document that cites it; no value appears two ways inside one document | BLOCKER when the schema or contract is locked, else MAJOR |
+| L12-03 | Finished tasks touched by a change are reopened in `task.md` with a reason | MAJOR |
+| L12-04 | A global style change is planned token-first (tokens, one pilot page, then a sweep) and `DESIGN.md`, `UIUX` and the design source agree on tokens | MAJOR |
+| L12-05 | Version and change history of each changed canonical document were updated | MINOR |
+
+## L13 Go-live readiness
+| ID | Check | Sev |
+|---|---|---|
+| L13-01 | A `[DEP]` task or go-live phase exists (scan `task_no_deploy`) | MAJOR |
+| L13-02 | Hosting section of `techstack.md` names environments, and an env variable list or `.env.example` exists with types and scopes | MAJOR |
+| L13-03 | The plan has a contract parity step: the same cases against mock and real API (section 7.4 of the contract, `[INT]` tasks) when the project is UI-first | MAJOR |
+| L13-04 | Security parameters in the plan (hashing cost, token lifetime, rate limits) are stated once, and tests are required to use the production values | MAJOR |
+| L13-05 | Origin, CSRF and CORS rules in `security.md` cover plain GET without an Origin header, server-side calls and health checks | MINOR |
+| L13-06 | Auth screens define an error state, not only a loading state | MINOR |
+| L13-07 | No placeholder root page or mock flag is left on in production configuration (when configuration files are provided) | MAJOR |
+| L13-08 | A rollback or previous-version note exists | MINOR |

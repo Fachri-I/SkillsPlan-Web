@@ -24,6 +24,7 @@ Derived from the skills in claude-skills-website. If a project's own documents d
 | `DESIGN_PLAN_<project>.md`, `UIUX_`, `FRONTEND_`, `BACKEND_`, `security.md`, `AGENTS.md`, `task.md`, `mockups/` | design-plan-builder | build plan |
 | `TEST-PLAN.md`, `RUN-ENV.md`, specs, `TEST-REPORT.md` | e2e-test-builder | verification |
 | `RESTORE_POINT.md` | several | resuming work |
+| `STATE.md`, `PROMPTS_<project>_<batch>.md` | dev-handoff-builder | build-phase checkpoint and per-task prompts (not planning documents; do not validate their content against the plan, only their consistency with it) |
 
 ## 2. ID schemes
 `F-xx` feature, `P-xx` page, `E-xx` endpoint, `ENT-xx` entity, `S-xx` security rule, `T-xx` task, `V-xxx` validation finding (this skill). Defined once: F and P in DESIGN_PLAN (F may start in PRD), E in API_CONTRACT, ENT in database.md, S in security.md, T in task.md. Everything else only references them.
@@ -38,10 +39,11 @@ Derived from the skills in claude-skills-website. If a project's own documents d
 1. design folder HTML, 2. `DESIGN.md`, 3. `database.md`, 4. `API_CONTRACT_<project>.md` (immediately after database.md), 5. `DESIGN_PLAN_<project>.md`, 6. `task.md`, 7. `security.md`. Without database.md, item 3 points to the schema section of BACKEND. All referenced paths must exist at the project root layout (plan files are moved to root when building).
 
 ## 5. task.md rules
-- Tags: `[UI]`, `[DB]`, `[BE]`, `[MOCK]`. Summary table columns: `ID | Phase | Task | Role | Status | Depends on`. Status: Belum / Sedang dikerjakan / Review / Selesai / Terblokir.
+- Tags: `[UI]`, `[DB]`, `[BE]`, `[MOCK]`, and from design-plan-builder 1.5.0 also `[FND]`, `[INT]`, `[TEST]`, `[SEC]`, `[DEP]`. Summary table columns: `ID | Phase | Task | Role | Status | Depends on`. Status: Belum / Sedang dikerjakan / Review / Selesai / Terblokir.
 - Phase order, standard mode: Foundation → Database → Backend/API → UI per page → Integration → Testing and security. UI-first mode: Foundation → Mock → UI per page → Database → Backend → Integration (replace mock) → Testing and security.
 - Each UI task: DESIGN SOURCE (`SUMBER DESAIN`) file, method PORT not redesign, motion line, data/API, conformance checklist, completion proof. One UI task per page P-xx.
 - Each DB task cites `database.md` (locked, do not change schema). Each BE/MOCK task cites the API contract (and S-xx).
+- From design-plan-builder 1.5.0 every task block also has an execution card: `Baca`, `Lingkup`, `Verifikasi`, `Tingkat`, `Paralel`. The summary table keeps the same columns. Older projects without the card are INFO or MINOR, not a failure.
 - One task = one page or one small module. A "Riwayat perubahan" section exists. Only the user moves Review → Selesai.
 
 ## 6. Cross-document identity rules
