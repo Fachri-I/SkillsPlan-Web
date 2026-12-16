@@ -93,11 +93,16 @@ Susun bagian 7 (strategi mock) bila mode UI-first, dan tetap isi bagian ini sing
 - skenario wajib per endpoint: `sukses`, `kosong`, `banyak-data`, `validasi`, `tidak-berwenang`, `tidak-ditemukan`, `error-server`, `lambat`, dipetakan ke state UI di desain
 - aturan fixtures: realistis sesuai domain, bentuknya sama persis dengan contoh respons di bagian 5
 - tabel **logika backend yang tidak tercermin di mock** (validasi lengkap, otorisasi per data/IDOR, pagination, filter, rate limiting)
+- **bentuk mock sama persis dengan API asli:** fungsi mock mengembalikan envelope yang identik (data, meta, pagination, error) dan tidak membuang field apa pun dari klien API asli
+- **tes paritas:** satu rangkaian kasus uji per endpoint yang dijalankan terhadap implementasi mock dan klien API asli, dengan hasil identik; dijalankan di setiap tugas Integrasi (bagian 7.4 template)
+- parameter keamanan di tes (biaya hashing, batas waktu, rate limit) memakai nilai produksi, bukan nilai ringan
 
 Lalu susun bagian 9: tugas `[MOCK]` dan `[BE]` untuk `task.md` memakai blok detail pada template, dan urutan fase untuk mode yang dipilih:
 
 - **Mode UI-first:** Fondasi → Mock → UI per halaman → Database → Backend → Integrasi (ganti mock) → Testing dan keamanan
 - **Mode standar:** Fondasi → Database → Backend → UI per halaman → Integrasi → Testing dan keamanan
+
+Setiap blok `[MOCK]` dan `[BE]` memuat kartu eksekusi (Baca, Lingkup, Verifikasi, Tingkat, Paralel) seperti di `design-plan-builder` 1.5.0, supaya tiap tugas bisa diubah menjadi prompt agen yang sempit.
 
 Bila proyek memakai Design Plan Builder dan `task.md` sudah ada, **jangan timpa**: usulkan tugas tambahan dan perubahan urutan, lalu minta persetujuan.
 
@@ -113,6 +118,7 @@ Bila proyek memakai Design Plan Builder dan `task.md` sudah ada, **jangan timpa*
    - endpoint terproteksi tanpa aturan akses atau tanpa S-xx
    - field sensitif yang ikut dikembalikan
    - endpoint tanpa skenario mock
+   - endpoint tanpa kasus uji paritas mock dan API asli
 3. Perbaiki temuan, atau tanyakan bila perlu keputusan user.
 4. Tetapkan status: `DRAFT`, `DISETUJUI` (user setuju), atau `TERKUNCI` (database dikunci dan backend mulai). Jangan menetapkan DISETUJUI tanpa persetujuan eksplisit.
 5. Serahkan file dan ringkas: jumlah endpoint, mode kerja, serta semua `[PERLU KONFIRMASI]`.
@@ -153,6 +159,7 @@ Satu file. Tambahkan `openapi.yaml` hanya bila user memintanya atau techstack me
 - [ ] Skema database dirujuk dari `database.md`, tidak didefinisikan ulang
 - [ ] Field sensitif tidak ada di response
 - [ ] Contoh JSON identik dengan yang akan dipakai fixtures mock
+- [ ] Bagian 7.4 (paritas mock dan API asli) terisi, dan tes paritas dijadwalkan di tugas Integrasi
 - [ ] Matriks keterlacakan lengkap dan pengecekan konsistensi dijalankan
 - [ ] Tugas `[MOCK]` dan `[BE]` untuk `task.md` disusun, tanpa menimpa `task.md` yang ada
 - [ ] Status kontrak sesuai persetujuan user

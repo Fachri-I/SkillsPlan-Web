@@ -1,5 +1,13 @@
 # Changelog: api-contract-builder
 
+## [1.1.0] - 2026-12-16
+
+### Added
+- Mock harus sama persis dengan bentuk API asli (envelope, meta, pagination, error) dan tes paritas dijalankan di setiap tugas Integrasi.
+- Bagian 7.4 pada template: paritas mock dan API asli; parameter keamanan di tes memakai nilai produksi.
+- Blok `[MOCK]` dan `[BE]` memuat kartu eksekusi (`Baca`, `Lingkup`, `Verifikasi`, `Tingkat`, `Paralel`).
+- Pengecekan konsistensi dan daftar periksa menambah kasus uji paritas per endpoint.
+
 ## [1.0.0] - 2026-12-04
 
 ### Added

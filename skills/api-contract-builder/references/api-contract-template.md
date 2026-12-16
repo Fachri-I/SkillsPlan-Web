@@ -332,6 +332,19 @@ Catat di sini agar tidak terlupa saat Backend dibuat:
 | Pagination, filter, sort | endpoint daftar | data statis | ya |
 | Rate limiting | `/auth/login` | tidak ada | ya |
 
+### 7.4 Paritas mock dan API asli
+
+Mock hanya berguna bila berperilaku seperti API asli. Bagian ini mencatat cara membuktikannya.
+
+- Bentuk respons mock identik dengan bagian 2 dan 5: envelope, `meta`, pagination, dan body error. Tidak ada field yang hilang saat melewati klien API asli.
+- Satu rangkaian kasus uji per endpoint (minimal skenario `sukses`, `validasi`, `tidak-berwenang`, `tidak-ditemukan`) dijalankan terhadap mock dan terhadap klien API asli. Hasilnya harus identik.
+- Tes memakai parameter keamanan produksi (biaya hashing, batas waktu, rate limit), bukan nilai ringan.
+- Rangkaian ini dijalankan di setiap tugas `[INT]`, dan ulang bila kontrak berubah.
+
+| Endpoint | Kasus uji paritas | Lokasi tes | Status |
+|---|---|---|---|
+| E-01 | sukses, validasi, tidak-berwenang | tests/parity/auth.spec | Belum |
+
 ---
 
 ## 8. Matriks keterlacakan
@@ -353,7 +366,7 @@ Kontrak ini menghasilkan tugas berikut di `task.md` (format blok detail mengikut
 | D. UI per halaman | satu tugas per halaman P-xx, memanggil mock lewat `services/` | folder desain + bagian 4 |
 | B'. Database | migrasi dan seed dari `database.md` | `database.md` (TERKUNCI) |
 | C. Backend/API | `[BE]` satu tugas per endpoint E-xx | bagian 5 |
-| E. Integrasi | ganti mock ke API asli per modul, ubah kolom Mock menjadi `Diganti API asli` | bagian 4 |
+| E. Integrasi | `[INT]` ganti mock ke API asli per modul, jalankan tes paritas (7.4), ubah kolom Mock menjadi `Diganti API asli` | bagian 4 dan 7.4 |
 | F. Testing dan keamanan | uji tiap endpoint dengan contoh dari kontrak | `security.md` |
 
 > Catatan urutan: skill `design-plan-builder` secara default memakai urutan database-first. Mode UI-first di atas diperbolehkan oleh aturan "UI boleh memakai data statis dulu lalu dihubungkan di fase E", **dengan syarat** `database.md` sudah dikunci sebelum kontrak ini berstatus DISETUJUI, supaya bentuk data di kontrak tidak berubah saat Backend dibuat.
@@ -368,6 +381,10 @@ Kontrak ini menghasilkan tugas berikut di `task.md` (format blok detail mengikut
   Perlu perubahan kontrak? BERHENTI dan tanyakan ke user.
 - Skenario wajib: sukses, kosong, validasi, tidak-berwenang, error-server, lambat
 - Bukti selesai: tiap endpoint dapat dipanggil lewat services/ dan semua skenario berjalan
+- Baca: <file dan bagian/ID, maksimal 6 butir>
+- Lingkup: <path yang boleh diubah> | dilarang: <dokumen TERKUNCI, file tugas lain>
+- Verifikasi: <perintah nyata proyek dan bukti yang diminta>
+- Tingkat: <L | M | H>   Paralel: <ya (grup) | tidak>
 ```
 
 ### Blok detail tugas backend (menyesuaikan skill)
@@ -380,6 +397,10 @@ Kontrak ini menghasilkan tugas berikut di `task.md` (format blok detail mengikut
   Aturan akses mengikuti security.md (S-xx).
 - Bukti selesai: endpoint diuji dengan contoh request/response dari kontrak,
   hasilnya sama dengan skenario `sukses` di mock
+- Baca: <file dan bagian/ID, maksimal 6 butir>
+- Lingkup: <path yang boleh diubah> | dilarang: <dokumen TERKUNCI, file tugas lain>
+- Verifikasi: <perintah nyata proyek dan bukti yang diminta>
+- Tingkat: <L | M | H>   Paralel: <ya (grup) | tidak>
 ```
 
 ---
@@ -399,6 +420,7 @@ Jalankan sebelum status diubah ke DISETUJUI, dan setiap kali kontrak berubah.
 - [ ] Field sensitif (password, token internal) tidak ada di response
 - [ ] Setiap endpoint punya skenario mock, termasuk kosong dan error
 - [ ] Contoh JSON di bagian 5 sama dengan fixtures mock
+- [ ] Bagian 7.4 terisi: kasus uji paritas per endpoint, dan parameter keamanan tes sama dengan produksi
 - [ ] Kontrak di `DESIGN_PLAN`, `FRONTEND`, dan `BACKEND` hanya merujuk ke file ini
 - [ ] Semua `[PERLU KONFIRMASI]` sudah dilaporkan ke user
 
