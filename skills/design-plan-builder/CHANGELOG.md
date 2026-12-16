@@ -2,6 +2,17 @@
 
 Versi mengikuti SemVer (MAJOR.MINOR.PATCH). Entri terbaru ada di paling atas.
 
+## [1.5.0] - 2026-12-16
+
+### Added
+- Kartu eksekusi di setiap blok tugas: `Baca`, `Lingkup`, `Verifikasi`, `Tingkat` (L, M, H), `Paralel`. Tabel ringkasan tidak berubah kolomnya.
+- Jenis blok tugas baru: `[FND]`, `[INT]`, `[TEST]`, `[SEC]`, `[DEP]`.
+- Fase G Deploy dan go-live sebagai fase terakhir pada mode standar maupun UI-first.
+- `AGENTS.md`: aturan antislop, format laporan saat berhenti, dan aturan bahwa perubahan rancangan dilaporkan, bukan ditulis sebagai dokumen delta. Langkah kerja per tugas menerima prompt tugas.
+- Aturan perubahan di tengah pengerjaan: perbarui dokumen utama lewat skill pemiliknya, buka ulang tugas Selesai yang terdampak, perubahan gaya global dikerjakan token dulu.
+- Pengecekan konsistensi dan daftar periksa menambah kartu eksekusi, grup paralel, dan fase Deploy.
+- Rujukan ke skill `dev-handoff-builder` untuk tahap pengerjaan dengan agen.
+
 ## [1.4.0] - 2026-12-09
 
 ### Added

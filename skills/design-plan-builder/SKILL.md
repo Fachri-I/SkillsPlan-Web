@@ -152,8 +152,9 @@ Beri ID aturan (`S-01`, ...) dan petakan tiap aturan ke endpoint/halaman yang te
 4. **D. UI per halaman:** satu tugas per halaman P-xx
 5. **E. Integrasi:** sambungkan UI ke API
 6. **F. Testing dan keamanan:** sesuai `security.md`
+7. **G. Deploy dan go-live:** konfigurasi produksi dan checklist go-live (blok `[DEP]`)
 
-*Bila `API_CONTRACT_<project>.md` ada:* pakai blok tugas `[MOCK]` dan `[BE]` dari bagian 9 kontrak apa adanya, dan ikuti mode kerja di kontrak. Mode standar memakai urutan di atas. Mode UI-first memakai urutan Fondasi, Mock, UI per halaman, Database, Backend, Integrasi (ganti mock), Testing dan keamanan. Karena mode UI-first mengubah urutan wajib di atas, tampilkan perubahan urutannya kepada user dan minta persetujuan sebelum menulis atau memperbarui `task.md`.
+*Bila `API_CONTRACT_<project>.md` ada:* pakai blok tugas `[MOCK]` dan `[BE]` dari bagian 9 kontrak apa adanya, dan ikuti mode kerja di kontrak. Mode standar memakai urutan di atas. Mode UI-first memakai urutan Fondasi, Mock, UI per halaman, Database, Backend, Integrasi (ganti mock), Testing dan keamanan. Pada kedua mode, Deploy dan go-live selalu menjadi fase terakhir. Karena mode UI-first mengubah urutan wajib di atas, tampilkan perubahan urutannya kepada user dan minta persetujuan sebelum menulis atau memperbarui `task.md`.
 
 *Bagian atas `task.md` (ringkasan):*
 
@@ -205,10 +206,52 @@ Status: `Belum` / `Sedang dikerjakan` / `Review` / `Selesai` / `Terblokir`.
 - Bukti selesai: endpoint diuji dengan contoh request/response dari kontrak
 ```
 
+*Kartu eksekusi (wajib di semua jenis blok tugas):* tambahkan lima baris ini di setiap blok detail. Baris ini membuat tugas bisa diubah menjadi prompt agen yang sempit tanpa menebak (lihat skill `dev-handoff-builder`). Jangan menambah kolom di tabel ringkasan; kartu ini hidup di blok detail.
+
+```
+- Baca: file dan bagian/ID yang wajib dibaca agen (misalnya API_CONTRACT bagian 5 E-12, database.md tabel orders). Maksimal 6 butir, bukan seluruh dokumen.
+- Lingkup: path yang boleh diubah, dan path/dokumen yang dilarang disentuh (dokumen TERKUNCI, file milik tugas lain)
+- Verifikasi: perintah nyata proyek (typecheck, lint, test, build) dan bukti yang diminta. Untuk UI: bukti visual di lebar mobile dan desktop (screenshot, atau assertion gaya/posisi bila model tidak bisa melihat gambar)
+- Tingkat: L (mekanis/berulang), M (satu modul atau halaman dengan sumber jelas), H (lintas modul, auth/keamanan, token global, integrasi, bug produksi)
+- Paralel: ya (grup A, B, ...) hanya bila file tidak beririsan dengan tugas lain di grup itu; selain itu tidak
+```
+
+*Blok detail untuk jenis tugas lain:*
+
+```
+### T-xx: [FND] <nama>
+- Sumber: techstack.md (versi dan struktur folder), DESIGN.md (token)
+- Aturan: pakai versi persis dari techstack.md; buat hanya folder yang dicantumkan AGENTS.md
+- Bukti selesai: proyek berjalan di lokal, build dan lint lulus
+
+### T-xx: [INT] Ganti mock dengan API asli: <modul>
+- Sumber kontrak: API_CONTRACT_<project>.md, endpoint E-xx
+- Aturan: ganti satu modul mock per tugas. Jalankan tes paritas (kasus uji yang sama terhadap mock dan API asli, hasil identik termasuk envelope, meta, pagination, dan error). Hapus kode placeholder yang digantikan.
+- Bukti selesai: tes paritas lulus, tidak ada impor mock tersisa untuk modul itu
+
+### T-xx: [TEST] <area>
+- Sumber: TEST-PLAN.md
+- Aturan: jangan mengubah kode aplikasi agar tes lulus; laporkan kegagalan sebagai temuan
+- Bukti selesai: laporan hasil eksekusi nyata
+
+### T-xx: [SEC] <SEC-xx>
+- Sumber: SECURITY_REPORT_<project>.md temuan SEC-xx; security.md aturan S-xx
+- Aturan: perbaiki hanya temuan itu; tambahkan tes regresi bila temuan bisa dieksploitasi
+- Bukti selesai: tes regresi gagal sebelum perbaikan dan lulus sesudahnya
+
+### T-xx: [DEP] Pengecekan go-live
+- Sumber: checklist go-live (skill dev-handoff-builder, references/go-live-checklist.md); techstack.md bagian hosting
+- Aturan: hanya konfigurasi dan checklist, tanpa kode fitur
+- Bukti selesai: tiap butir ditandai lulus, gagal, atau tidak berlaku, dengan bukti
+```
+
 *Aturan tambahan:*
 - Satu tugas = satu halaman atau satu modul kecil, agar konteks agen tidak membengkak.
 - Tugas UI bergantung pada tugas Fondasi (tokens) dan tidak boleh mendahului tugas Database/Backend yang diperlukan datanya, **kecuali** dikerjakan dengan data statis atau mock dari kontrak API dulu lalu dihubungkan di fase E (tulis ini di "Bergantung pada").
 - Sertakan bagian "Riwayat perubahan" berisi tanggal dan ringkasan.
+- Perubahan rancangan di tengah pengerjaan (gaya visual, aturan data) tidak ditulis sebagai dokumen delta di samping dokumen utama, karena keduanya akan saling bertentangan. Perbarui dokumen utamanya lewat skill pemiliknya, lalu tandai tugas Selesai yang terdampak sebagai dibuka ulang di `task.md` beserta alasannya.
+- Perubahan gaya visual global: buat tugas token lebih dulu (ubah token, terapkan ke satu halaman percontohan, minta persetujuan user), baru tugas penyapuan halaman lain.
+- Tugas yang bukan UI (Fondasi, Mock, DB, BE, Integrasi, Testing, Keamanan, Deploy) tetap memakai kartu eksekusi di atas.
 
 **Mode pembaruan:** jika `task.md` sudah ada saat skill dipakai lagi, jangan buat ulang. Pertahankan status yang sudah ada, tambahkan tugas baru, perbarui status sesuai info dari user, dan catat di riwayat. Perlakuan yang sama berlaku untuk `security.md` yang sudah ada: tambahkan atau revisi, jangan timpa tanpa persetujuan.
 
@@ -231,7 +274,7 @@ Proyek: <nama proyek>
 Jika dua sumber bertentangan, ikuti urutan di atas dan laporkan pertentangannya.
 
 ## Cara kerja per tugas
-1. Buka `task.md`, ambil **satu** tugas dengan status Belum yang dependensinya sudah Selesai.
+1. Jika kamu diberi prompt tugas (misalnya T-xx), kerjakan hanya tugas itu dan baca hanya dokumen yang disebut di prompt. Jika tidak, buka `task.md`, ambil **satu** tugas dengan status Belum yang dependensinya sudah Selesai.
 2. Ubah statusnya menjadi Sedang dikerjakan.
 3. Baca semua "Sumber" yang tertulis di tugas itu **sebelum menulis kode**.
 4. Kerjakan hanya tugas itu. Jangan menyentuh halaman/modul lain.
@@ -257,6 +300,19 @@ Jika dua sumber bertentangan, ikuti urutan di atas dan laporkan pertentangannya.
 - Jangan menebak untuk hal yang bisa dibaca dari file. Jika informasi benar-benar tidak ada, tanyakan.
 - Jangan mengerjakan tugas di luar `task.md`.
 - Jangan menandai tugas Selesai sebelum checklist terpenuhi. Hanya user yang mengubah Review menjadi Selesai.
+
+## Aturan antislop (berlaku untuk semua tugas)
+- Ubah seminimal mungkin untuk memenuhi tugas. Dilarang refactor, ganti nama, atau "memperbaiki" di luar lingkup.
+- Dilarang menambah dependensi di luar `techstack.md`.
+- Dilarang menghapus, melewati, atau melemahkan tes agar lulus.
+- Dilarang mengarang endpoint, field, tabel, variabel env, atau skrip. Baca dari dokumen, atau tanyakan.
+- Satu tugas = satu sesi kerja.
+
+## Format laporan saat berhenti
+Changed files / Commands run (perintah dan exit status) / Evidence / Deviations / Open questions. Dilarang menyatakan pengecekan lulus bila tidak benar-benar dijalankan.
+
+## Perubahan rancangan
+Menemukan dokumen yang saling bertentangan atau butuh perubahan rancangan? Berhenti dan lapor. Jangan membuat dokumen delta atau mengubah dokumen TERKUNCI.
 ````
 
 Jika proyek tidak punya `database.md`, ganti butir 3 dengan rujukan ke bagian skema di `BACKEND_<project>.md`. Jika proyek tidak punya `API_CONTRACT_<project>.md`, hapus butir 4 dan bagian "Aturan API". Jika `AGENTS.md` sudah ada di proyek, gabungkan: tambahkan bagian yang belum ada, jangan timpa.
@@ -280,6 +336,9 @@ Jika proyek tidak punya `database.md`, ganti butir 3 dengan rujukan ke bagian sk
    - efek gerak tanpa fallback `prefers-reduced-motion`, atau token gerak yang namanya berbeda antar file
    - halaman P-xx yang punya UI tetapi tugasnya tidak punya `SUMBER DESAIN`, atau path file desainnya tidak ada
    - tugas UI tanpa checklist kesesuaian
+   - tugas tanpa kartu eksekusi (Baca, Lingkup, Verifikasi, Tingkat, Paralel), atau `Baca` yang berisi lebih dari 6 butir atau seluruh dokumen
+   - tugas dalam grup Paralel yang lingkup file-nya beririsan
+   - fase Deploy dan blok `[DEP]` tidak ada
    - tugas DB/BE yang tidak merujuk `database.md` atau kontrak API
    - urutan tugas yang melanggar database-first (kecuali urutan UI-first yang sudah disetujui user dan sesuai mode di kontrak)
    - bila `API_CONTRACT_<project>.md` ada: ID `E-xx` di `FRONTEND`, `BACKEND`, atau tugas yang tidak ada di kontrak, endpoint di kontrak yang tidak dirujuk, atau bagian Kontrak API di Shared Contract yang memuat isi kontrak (seharusnya hanya rujukan)
@@ -358,8 +417,9 @@ Ubah artifact yang disetujui menjadi berkas yang bisa dibuka di browser tanpa se
 - [ ] Bila `API_CONTRACT_<project>.md` ada: Fase 3 hanya merujuk, tugas `[BE]` dan `[MOCK]` serta urutan fase mengikuti kontrak dan mode kerjanya (perubahan urutan sudah disetujui user), dan `AGENTS.md` memuat kontrak tepat setelah `database.md`
 - [ ] Skema database memakai istilah dari glosarium, dan dirujuk dari `database.md` bila ada (tidak didefinisikan ulang)
 - [ ] Semua kode dan struktur sesuai techstack
-- [ ] `task.md` memakai format baru: tiap tugas UI memuat SUMBER DESAIN, metode PORT, dan checklist kesesuaian; urutan fase Fondasi → Database → Backend → UI → Integrasi → Testing
-- [ ] `AGENTS.md` dibuat dan path di dalamnya sudah benar
+- [ ] `task.md` memakai format baru: tiap tugas UI memuat SUMBER DESAIN, metode PORT, dan checklist kesesuaian; urutan fase Fondasi → Database → Backend → UI → Integrasi → Testing → Deploy
+- [ ] Setiap blok tugas memuat kartu eksekusi (Baca, Lingkup, Verifikasi, Tingkat, Paralel) dan fase Deploy dengan blok `[DEP]` ada
+- [ ] `AGENTS.md` dibuat dan path di dalamnya sudah benar, termasuk aturan antislop dan format laporan
 - [ ] `task.md` dan `security.md` dibuat atau diperbarui, bukan ditimpa
 - [ ] Bahasa file sesuai bahasa user
 - [ ] Semua `[PERLU KONFIRMASI]` dilaporkan di akhir
@@ -369,3 +429,5 @@ Ubah artifact yang disetujui menjadi berkas yang bisa dibuka di browser tanpa se
 | File | Dibaca saat |
 |---|---|
 | `references/motion.md` | Fase 2 (menyusun spesifikasi gerak) dan Fase 4 (bagian Animasi dan gerak di `FRONTEND_<project>.md`) |
+
+Setelah paket diserahkan, tahap pengerjaan dengan agen coding dapat memakai skill `dev-handoff-builder`: ia mengubah tiap blok tugas menjadi prompt per tugas, memilih tingkat model, menangani laporan bug, dan menyimpan checkpoint per batch.
