@@ -69,7 +69,7 @@ L1 Intake and hygiene · L2 Traceability · L3 Naming and glossary · L4 Databas
 | L6-02 | Token names and values identical across DESIGN.md, UIUX, `mockups/styles.css`, FRONTEND (scan `hex_drift`, `css_var_drift`) | MAJOR if names/values conflict, MINOR if only extras |
 | L6-03 | `var(--x)` used in mockups is defined (scan) | MAJOR |
 | L6-04 | Motion: spec exists; libraries listed in techstack (scan); every effect has `prefers-reduced-motion` fallback; motion tokens identical across files | MAJOR |
-| L6-05 | DESIGN.md has the required sections and a `Dial:` line when produced by design-direction-builder; contrast of text/background pairs meets WCAG AA | MAJOR |
+| L6-05 | DESIGN.md has the required sections (a `Dial:` line is optional); contrast of text/background pairs meets WCAG AA | MAJOR |
 | L6-06 | Stitch package: Global Prompt identical across `02-stitch-prompt-*.md`; every hex in prompts is in DESIGN.md and vice versa; no unreplaced placeholders | MAJOR |
 | L6-07 | Mockups: self-contained, `data-page`/`data-feature` attributes, working relative links, one file per page, states shown (scan) | MAJOR / MINOR |
 | L6-08 | Mockup/preview was approved by the user before per-page HTML was produced (look for the approval note) | INFO |

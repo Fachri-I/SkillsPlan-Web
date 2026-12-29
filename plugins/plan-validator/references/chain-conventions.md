@@ -16,7 +16,7 @@ Derived from the skills in claude-skills-website. If a project's own documents d
 |---|---|---|
 | `PRD_<project>.md` | prd-builder | everything (required) |
 | `techstack.md` | techstack-recommender | everything (required) |
-| `design-direction.md`, mockup per direction, `DESIGN.md` | design-direction-builder | visual tokens when no design exists |
+| `DESIGN.md` | stitch-design-builder or design-plan-builder | visual tokens |
 | `00-konsistensi-aset-style.md`, `01-design-audit.md`, `02-stitch-prompt-<role>.md`, `DESIGN.md` | stitch-design-builder | Stitch-based design |
 | Design folder (default `docs/Stitch-design/*.html`) | Google Stitch | source of truth for UI |
 | `database.md` | database-builder | schema (single source) |

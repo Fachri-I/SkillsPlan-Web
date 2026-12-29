@@ -32,7 +32,7 @@ It validates; it does not redesign. It reads every artifact, cross-checks them a
 ## Position in the chain
 
 ```
-PRD → techstack → design-direction/DESIGN.md → (Stitch package) → database.md
+PRD → techstack → DESIGN.md → (Stitch package) → database.md
     → API_CONTRACT → DESIGN_PLAN (+UIUX/FRONTEND/BACKEND/security/AGENTS/task) → E2E plan
                          ▲ plan-validator checks all of the above, end to end
 ```
@@ -71,7 +71,7 @@ Create `VALIDATION_REPORT_<project>.md` (markdown, per the user's preference for
 In the user's language: verdict, counts by severity, the top 3 issues, any open questions, and where the report is. Do not repeat the report.
 
 ### Step 7. Fix mode (only if the user asks)
-Order: upstream first (PRD → techstack → design direction → database → API contract → design plan → task/AGENTS). Make minimal edits, add a change-history entry, bump the version per the document's own rule (PATCH text, MINOR compatible additions, MAJOR breaking). Skip anything locked without explicit approval. When a fix is large, prefer routing to the owning skill in update mode (table in the report template). Afterwards re-run the affected layers and update the report.
+Order: upstream first (PRD → techstack → DESIGN.md → database → API contract → design plan → task/AGENTS). Make minimal edits, add a change-history entry, bump the version per the document's own rule (PATCH text, MINOR compatible additions, MAJOR breaking). Skip anything locked without explicit approval. When a fix is large, prefer routing to the owning skill in update mode (table in the report template). Afterwards re-run the affected layers and update the report.
 
 ### Re-validation mode
 If a previous `VALIDATION_REPORT_*.md` exists, read it first and keep finding IDs stable. Report: resolved, still open, new, regressed. Never renumber old findings.

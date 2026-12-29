@@ -65,7 +65,7 @@ For other languages translate the labels the same way and keep tokens in English
 |---|---|
 | Features, scope, roles, PRD gaps | prd-builder |
 | Stack choice, missing library | techstack-recommender |
-| Visual direction, DESIGN.md tokens | design-direction-builder |
+| Visual direction, DESIGN.md tokens | design-plan-builder (stitch-design-builder if Stitch is used) |
 | Stitch prompts, audit, consistency files | stitch-design-builder |
 | Tables, ERD, enums, ownership, seed | database-builder |
 | Endpoints, response format, mock | api-contract-builder |
