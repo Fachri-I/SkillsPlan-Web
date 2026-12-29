@@ -1,5 +1,10 @@
 # Changelog: dev-handoff-builder
 
+## [1.0.1] - 2026-12-29
+
+### Removed
+- `design-direction-builder` from the list of document-owning skills.
+
 ## [1.0.0] - 2026-12-16
 
 ### Added

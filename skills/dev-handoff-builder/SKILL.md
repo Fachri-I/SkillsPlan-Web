@@ -104,7 +104,7 @@ If the user says a usage limit is near, write a **light checkpoint** immediately
 
 Typical triggers: a data rule changes after the schema exists, or the visual style changes after pages are built.
 
-1. **No delta documents beside the canonical one.** They drift and contradict. The owning skill updates the canonical document in update mode (`database-builder`, `api-contract-builder`, `design-plan-builder`, `design-direction-builder` or `stitch-design-builder`), bumps its version and records the change history.
+1. **No delta documents beside the canonical one.** They drift and contradict. The owning skill updates the canonical document in update mode (`database-builder`, `api-contract-builder`, `design-plan-builder` or `stitch-design-builder`), bumps its version and records the change history.
 2. List the **impact**: finished tasks that the change touches become rework tasks in `task.md`, marked as reopened with the reason.
 3. Run a **value conflict scan** between the changed document and the others (names, counts, enums, limits) before writing rework prompts.
 4. For a style change, go **token-first**: change the tokens or theme file, apply to one pilot page, let the user approve it, then sweep the remaining pages in a batch with one visual check per page.
