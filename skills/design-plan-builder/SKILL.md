@@ -34,7 +34,7 @@ Minta user menyerahkan file perancangan. Periksa apa yang ada:
 | Folder desain | Wajib jika desain UI sudah ada | path folder (default `docs/Stitch-design/`) berisi HTML per halaman dan `DESIGN.md` |
 | `database.md` | Opsional | skema database dari skill database; bila ada, jadi sumber kebenaran skema |
 | `API_CONTRACT_<project>.md` | Opsional | kontrak API dari skill api-contract-builder; bila ada, jadi sumber kebenaran kontrak (endpoint `E-xx`, mode kerja UI-first atau standar, status, blok tugas `[MOCK]` dan `[BE]`) |
-| File pendukung | Opsional | `user-flow.md`, skema DB awal, brand guideline, `DESIGN.md` (dari design-direction-builder), aturan bisnis, `task.md`/`security.md` yang sudah ada |
+| File pendukung | Opsional | `user-flow.md`, skema DB awal, brand guideline, `DESIGN.md` yang sudah ada (misalnya dari stitch-design-builder), aturan bisnis, `task.md`/`security.md` yang sudah ada |
 
 Aturan:
 - Jika PRD atau techstack belum ada, hentikan dan beri tahu user. Sarankan membuatnya dengan skill PRD Builder.
@@ -88,6 +88,8 @@ Isi `UIUX_<project>.md`:
 Jika user sudah punya desain final di folder desain (misalnya hasil Stitch), tahap mockup hanya untuk halaman yang belum punya file sumber. Halaman yang sudah punya file sumber tidak didesain ulang.
 
 Setelah mockup disetujui, **kunci** tokens (termasuk token gerak) ke Shared Contract. Frontend wajib memakai nama token yang sama. Bila revisi mockup mengubah token, halaman, atau komponen, perbarui `UIUX_<project>.md` agar tetap sama dengan artifact sebelum meminta persetujuan.
+
+**`DESIGN.md`:** setelah tokens dikunci, bila `<folder-desain>/DESIGN.md` (default `docs/Stitch-design/DESIGN.md`) belum ada, tulis berkas itu dari token di `UIUX_<project>.md` tanpa mengubah nilai, karena tugas dan `AGENTS.md` merujuknya. Formatnya: front matter YAML (`colors`, `typography`, `rounded`, `spacing`, `motion`, `components`), lalu bagian `##` berurutan: Overview, Colors, Typography, Layout, Elevation & Depth, Shapes, Motion & Micro-interaction, Voice & Content Strategy, Components, Do's and Don'ts. Isinya hanya data desain, tanpa perintah untuk agen. Bila `DESIGN.md` sudah ada, jangan menimpanya; laporkan selisihnya dengan `UIUX` kepada user.
 
 ### Fase 3: Kontrak API
 

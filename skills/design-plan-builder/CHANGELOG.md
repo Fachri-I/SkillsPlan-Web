@@ -2,6 +2,14 @@
 
 Versi mengikuti SemVer (MAJOR.MINOR.PATCH). Entri terbaru ada di paling atas.
 
+## [1.6.0] - 2026-12-29
+
+### Added
+- Setelah tokens dikunci, `DESIGN.md` ditulis dari token `UIUX_<project>.md` bila belum ada (dulu dapat berasal dari design-direction-builder).
+
+### Removed
+- Rujukan ke design-direction-builder.
+
 ## [1.5.0] - 2026-12-16
 
 ### Added
