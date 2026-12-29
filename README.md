@@ -11,7 +11,6 @@ The full rules for changing this repository are in [AGENTS.md](AGENTS.md), which
 | [prd-builder](skills/prd-builder/)                                   | 1.0.0   | active | Builds a PRD from scratch through an interview; outputs `PRD_<project>.md` plus supporting files                                                                                                                          |
 | [techstack-recommender](skills/techstack-recommender/)               | 1.0.0   | active | Reads the PRD and recommends a tech stack; outputs `techstack.md`                                                                                                                                                         |
 | [database-builder](skills/database-builder/)                         | 1.0.0   | active | Designs the database from the PRD and techstack (entities, relations, ERD, tables, data security, seed data); outputs `database.md`                                                                                       |
-| [design-direction-builder](skills/design-direction-builder/)         | 1.0.0   | active | Proposes three design directions from the PRD and techstack, builds HTML mockups, and locks the chosen one into an official Stitch `DESIGN.md`                                                                            |
 | [design-plan-builder](skills/design-plan-builder/)                   | 1.5.0   | active | Work plan for a website (UI/UX, Frontend, Backend) plus static HTML mockups                                                                                                                                               |
 | [stitch-design-builder](skills/stitch-design-builder/)               | 2.0.0   | active | Turns a design plan or reference images into a ready-to-use package for Google Stitch                                                                                                                                     |
 | [architecture-diagram-builder](skills/architecture-diagram-builder/) | 1.0.0   | active | Prepares data and prompts for Archify so a website or app architecture is readable by humans; outputs `ARCHITECTURE_<project>.md` plus HTML diagrams                                                                      |
@@ -52,9 +51,7 @@ One skill is one self-contained folder. Skills never share files with each other
 ```mermaid
 flowchart TD
     PRD["1. prd-builder<br/>PRD_project.md"] --> TS["2. techstack-recommender<br/>techstack.md"]
-    TS --> DD["3. design-direction-builder (optional)<br/>DESIGN.md"]
     TS --> SRC{"Is the PRD enough to<br/>represent the screens in Stitch?"}
-    DD --> SRC
     SRC -- "Yes: Stitch first" --> ST["7. stitch-design-builder<br/>then design the screens in Google Stitch"]
     SRC -- "No: plan first" --> DP1["6. design-plan-builder, first run<br/>feature list, page map, UI/UX"]
     DP1 -- "Using Stitch" --> ST
@@ -68,7 +65,7 @@ flowchart TD
     DP -. optional .-> ARCH["8. architecture-diagram-builder<br/>diagrams for humans"]
 ```
 
-Stages 3, 7, and 8 are optional, and so are the database and API contract stages on very small projects. In the plan-first route, `design-plan-builder` runs twice: once to produce the feature list, page map, and UI/UX, and once more in update mode to attach the Stitch screens, `database.md`, and the API contract.
+Stages 7 and 8 are optional, and so are the database and API contract stages on very small projects. Stage number 3 is retired and not reused. In the plan-first route, `design-plan-builder` runs twice: once to produce the feature list, page map, and UI/UX, and once more in update mode to attach the Stitch screens, `database.md`, and the API contract.
 
 ### Stages, inputs, and outputs
 
@@ -76,7 +73,6 @@ Stages 3, 7, and 8 are optional, and so are the database and API contract stages
 | --- | ------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------- |
 | 1   | `prd-builder`                                                 | the idea                                                                                                | `PRD_<project>.md`                                                                                                |
 | 2   | `techstack-recommender`                                       | PRD                                                                                                     | `techstack.md`                                                                                                    |
-| 3   | `design-direction-builder` (optional)                         | PRD, techstack                                                                                          | `design-direction.md`, `mockup-arah-a/b/c.html`, `DESIGN.md`                                                      |
 | 4   | `database-builder`                                            | PRD, techstack                                                                                          | `database.md`                                                                                                     |
 | 5   | `api-contract-builder`                                        | PRD, techstack, and strongly advised `database.md`                                                      | `API_CONTRACT_<project>.md`                                                                                       |
 | 6   | `design-plan-builder`                                         | PRD, techstack; optionally `DESIGN.md`, the design folder, `database.md`, the API contract              | `DESIGN_PLAN_`, `UIUX_`, `FRONTEND_`, `BACKEND_<project>.md`, `security.md`, `task.md`, `AGENTS.md`, `mockups/`   |
@@ -99,7 +95,7 @@ Check whether the PRD is enough to design the screens in Google Stitch:
 6. Visual intent is clear: mood, brand, colors, a reference, or an existing `DESIGN.md`.
 
 - Items 1, 2, 3, and 5 are met: design in Stitch right after the PRD is locked.
-- Only item 6 is missing: run `design-direction-builder` first to get a `DESIGN.md`, then design in Stitch.
+- Only item 6 is missing: give a reference, brand, or colors (record them in the PRD), then design in Stitch. With none of these, run `design-plan-builder` first; it asks for preferences and proposes a visual direction.
 - Item 1 or 2 is missing: run `design-plan-builder` first, then Stitch.
 
 Never use Stitch screens and plan mockups as the source of truth for the same page.
@@ -140,7 +136,7 @@ A change belongs to the skill that owns the document. Run that skill in update m
 | Tech stack | `techstack-recommender`, then `database-builder`, `api-contract-builder`, `design-plan-builder`, diagrams, E2E run environment |
 | Database schema | `database-builder`, then `api-contract-builder`, `design-plan-builder`, diagrams, E2E tests |
 | API contract | `api-contract-builder`, then `design-plan-builder`, E2E tests |
-| Design tokens or visual direction | `design-direction-builder` or `stitch-design-builder`, then `design-plan-builder` |
+| Design tokens or visual direction | `stitch-design-builder` if Stitch is used, then `design-plan-builder` |
 | A rule, schema or visual style changes after building started | the owning skill in update mode, then plan-validator (change-request mode) if installed, then dev-handoff-builder to reopen affected tasks |
 
 ### Using the coordinator skill
