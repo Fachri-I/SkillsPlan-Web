@@ -14,7 +14,7 @@ Update it at the end of each routing response when it exists, and give the user 
 |---|---|---|
 | Path | A / B / C / D / E / F (see workflow-paths) | |
 | Working mode | UI-first with mock / standard | |
-| Design source | existing folder / design-direction / Stitch / plan-only | |
+| Design source | existing folder / Stitch / plan-only | |
 | Stitch used | yes / no | |
 | Extras wanted | architecture diagram / E2E | |
 
@@ -23,7 +23,6 @@ Update it at the end of each routing response when it exists, and give the user 
 |---|---|---|---|---|
 | 1 PRD | prd-builder@x.y.z | not started / in progress / done | | |
 | 2 Techstack | techstack-recommender@x.y.z | | | |
-| 3 Design direction | design-direction-builder@x.y.z | | | |
 | 4 Database | database-builder@x.y.z | | | DRAFT / DISETUJUI / TERKUNCI |
 | 5 API contract | api-contract-builder@x.y.z | | | DRAFT / DISETUJUI / TERKUNCI |
 | 6 Design plan | design-plan-builder@x.y.z | | | |

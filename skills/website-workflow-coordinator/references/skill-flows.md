@@ -24,19 +24,8 @@ Shared vocabulary across skills: `F-xx` features, `P-xx` pages, `E-xx` endpoints
 - **How it works:** extracts needs from the PRD (platform, data type, special features, scale, SEO, security, team, budget), asks only what is missing (platform, expected users, free vs paid hosting which is mandatory, coding experience, special features, languages already known), recommends one main choice plus one alternative per component with trade-offs, explains starter templates by analogy when the user brings some.
 - **Gate:** the user confirms a one-screen summary table, unless they ask to skip it (then assumptions are marked).
 - **Produces:** `techstack.md` (summary, needs table, project profile, per-component recommendations, hosting and cost with upgrade path, risks, assumptions, next steps, glossary).
-- **Hands off to:** design-direction-builder (if no design reference), database-builder, api-contract-builder, design-plan-builder. All of them read `techstack.md`.
+- **Hands off to:** database-builder, api-contract-builder, design-plan-builder. All of them read `techstack.md`.
 - **Pitfall:** prices, free-tier limits, and versions change; it checks them by web search when available or flags them as unverified.
-
-## 3. design-direction-builder (1.0.0)
-
-- **Trigger signals:** "I do not know what design it should have", "give me design options", "moodboard", "visual looks flat or generic", no design reference exists yet.
-- **Hard needs:** PRD and techstack (the only reason it stops before step 2).
-- **How it works:** reads inputs and shows a 5 to 8 line summary; short taste interview (impression, density, light or dark, required or forbidden colors, anti-reference, three adjectives, one inspiration product, which two key screens to mock); formulates three structurally different directions (safe, balanced, bold) with a "Design Read" line and dials; builds one HTML mockup per direction with two key screens; scores each with an anti-generic rubric and contrast checks; recommends one.
-- **Gate:** the user picks one direction, merges, or revises; at most two revision rounds, then it offers to lock the best direction. `DESIGN.md` is created only after the choice.
-- **Produces:** `design-direction.md`, `mockup-arah-a.html`, `mockup-arah-b.html`, `mockup-arah-c.html`, `DESIGN.md` in the official Stitch format (token YAML plus standard sections, including a `Dial:` line and identity motif), optional `RESTORE_POINT.md`.
-- **Hands off to:** design-plan-builder and stitch-design-builder (both take `DESIGN.md`).
-- **Special cases:** if a `DESIGN.md` with a clear direction already exists, it does not create new directions and offers to complete the existing file. If the user says "whatever", it warns that the result risks being generic and marks everything as draft.
-- **Boundary:** it is not a full design. It does not design every page; that belongs to design-plan-builder.
 
 ## 4. database-builder (1.0.0)
 
@@ -63,20 +52,20 @@ Shared vocabulary across skills: `F-xx` features, `P-xx` pages, `E-xx` endpoints
 - **1.1.0 additions:** the mock must have the exact shape of the real API; template section 7.4 lists parity cases that run in every `[INT]` task; `[MOCK]` and `[BE]` blocks carry the execution card (`Baca`, `Lingkup`, `Verifikasi`, `Tingkat`, `Paralel`).
 - **Never overwrites** an existing `task.md`; proposes added tasks and order changes for approval.
 
-## 6. design-plan-builder (1.5.0)
+## 6. design-plan-builder (1.6.0)
 
 - **Trigger signals:** "work plan", "blueprint", "design plan", "UI/UX plus frontend plus backend plan", "task.md", "security.md", "AGENTS.md", user mentions `PRD_<project>.md` and `techstack.md`.
-- **Hard needs:** PRD and techstack (stops if missing). Needed if UI exists: the design folder (default `docs/Stitch-design/`, HTML per page plus `DESIGN.md`). Optional: `database.md`, `API_CONTRACT_<project>.md`, `DESIGN.md` from design-direction-builder, user-flow, brand guide, existing `task.md` and `security.md`.
+- **Hard needs:** PRD and techstack (stops if missing). Needed if UI exists: the design folder (default `docs/Stitch-design/`, HTML per page plus `DESIGN.md`). Optional: `database.md`, `API_CONTRACT_<project>.md`, an existing `DESIGN.md`, user-flow, brand guide, existing `task.md` and `security.md`.
 - **How it works (phases):** 0 input check and a **Design Map** (each `P-xx` paired with one source HTML; pages without a source are marked `TANPA SUMBER` and reported); 1 Shared Contract (features `F-xx`, glossary, page map, tokens, API, traceability) with approval of feature list and page map; 2 UI/UX: first step is always asking for a design reference; builds `UIUX_<project>.md` including tokens, components, per-page specs, accessibility, motion spec; mockup in two stages (artifact preview first, per-page HTML with `styles.css` only after approval); tokens locked; 3 API contract: if `API_CONTRACT_<project>.md` exists it is only referenced (page-to-endpoint mismatches are reported, never fixed here; changes go through api-contract-builder); otherwise the contract is derived from features and pages; 4 `FRONTEND_` and `BACKEND_` plans; 5 `security.md` (rules `S-xx`), `task.md` (summary table plus detail blocks: UI tasks are PORT not redesign with SUMBER DESAIN and a conformity checklist, DB tasks cite `database.md`, BE tasks cite the contract) and `AGENTS.md`; 6 traceability matrix and consistency checks.
 - **Task phase order it mandates:** A Fondasi, B Database, C Backend/API, D UI per halaman, E Integrasi, F Testing dan keamanan. UI may start on static data if the dependency is written down. When a contract exists, `[MOCK]` and `[BE]` task blocks come from the contract and the phase order follows its mode; the UI-first order (Fondasi → Mock → UI → Database → Backend → Integrasi → Testing dan keamanan) changes the mandatory order and needs the user's approval before `task.md` is written.
 - **Gates:** features and page map approved; mockup artifact approved before HTML files; tokens locked after approval.
-- **Produces:** `DESIGN_PLAN_<project>.md`, `UIUX_<project>.md`, `FRONTEND_<project>.md`, `BACKEND_<project>.md`, `AGENTS.md`, `task.md`, `security.md`, `mockups/` (index, `styles.css`, one HTML per page).
+- **Produces:** `DESIGN_PLAN_<project>.md`, `UIUX_<project>.md`, `FRONTEND_<project>.md`, `BACKEND_<project>.md`, `AGENTS.md`, `task.md`, `security.md`, `DESIGN.md` (written from the locked tokens if none exists, from 1.6.0), `mockups/` (index, `styles.css`, one HTML per page).
 - **Update mode:** existing `task.md`, `security.md`, and `AGENTS.md` are updated and merged, never overwritten without approval. Statuses already in `task.md` are preserved.
 - **Hands off to:** the coding agent (opencode) via `AGENTS.md` then `task.md`; optionally stitch-design-builder (UI/UX plan as input); architecture-diagram-builder; e2e-test-builder.
 - **1.5.0 additions:** every task block has an execution card (`Baca`, `Lingkup`, `Verifikasi`, `Tingkat`, `Paralel`) while the summary table keeps its columns; new task tags `[FND]`, `[INT]`, `[TEST]`, `[SEC]`, `[DEP]`; a final phase G Deploy; `AGENTS.md` gains anti-slop rules, a report format and a rule that design changes are reported instead of written as delta documents; update mode ties mid-build changes to the owning skill and reopens affected finished tasks.
 - **Version note:** contract integration exists from 1.4.0. With an older installed version (1.3.0 or lower) the skill derives its own contract and ignores `API_CONTRACT_<project>.md`; tell the user to update the skill first.
 
-## 7. stitch-design-builder (2.0.0)
+## 7. stitch-design-builder (2.0.1)
 
 - **Trigger signals:** user attaches a design plan, wireframe, screenshot, mockup, old Stitch prompts, or `DESIGN.md` and wants it realized or made consistent in Google Stitch; mentions "Stitch prompt", "DESIGN.md", "design audit", "split prompts per role", "Tailwind HTML from this design".
 - **Hard needs:** at least one input file. It reads all attachments first. If none or unreadable, it asks (the only reason to stop). If inputs are incomplete (no colors, fonts, platform), it assumes and records the assumptions in the audit instead of asking.
@@ -108,7 +97,7 @@ Shared vocabulary across skills: `F-xx` features, `P-xx` pages, `E-xx` endpoints
 
 ---
 
-## 11. dev-handoff-builder (1.0.0)
+## 11. dev-handoff-builder (1.0.1)
 
 - **Trigger signals:** "make prompts for the agent", "next task prompt", "continue to the next stage", "checkpoint", "restore point", "the agent says it is done but it is wrong", "which free model for this task", "start development", onboarding a project into a fresh chat before coding.
 - **Hard needs:** `AGENTS.md` and `task.md` (from design-plan-builder), plus the documents they cite. If either is missing it stops and routes to design-plan-builder; it does not invent a task list. Soft: `STATE.md` (resume mode).

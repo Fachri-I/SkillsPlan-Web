@@ -1,5 +1,14 @@
 # Changelog
 
+## [1.2.0] - 2026-12-29
+
+### Changed
+- Path D: missing visual intent is now settled by recording references or colors in the PRD (D1), or by design-plan-builder (D2).
+- Registry versions: design-plan-builder 1.6.0, stitch-design-builder 2.0.1, dev-handoff-builder 1.0.1.
+
+### Removed
+- `design-direction-builder` from the description, pipeline, registry, flow cards, paths, and tracker template. Stage number 3 is retired; other numbers are unchanged.
+
 ## [1.1.0] - 2026-12-16
 
 ### Added
