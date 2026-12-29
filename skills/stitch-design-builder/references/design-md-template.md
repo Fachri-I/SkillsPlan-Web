@@ -116,7 +116,7 @@ Tulis prosa yang menjelaskan **mengapa** dan **di mana** token dipakai, merujuk 
 
 ## Bila sudah ada DESIGN.md di input
 
-- Bila inputnya sudah berformat resmi (misalnya dari skill Design Direction), **pertahankan semuanya**: baris `Dial:`, Design Read, motif identitas, aksen, alasan satu baris per keputusan, bagian tambahan, dan urutan. Lengkapi hanya bagian yang kosong (token `components` dan `motion`, Voice & Content Strategy). Jangan menimpa nilai dan jangan menambah perintah untuk agen di dalam berkas; DESIGN.md hanya memuat data desain.
+- Bila inputnya sudah berformat resmi (misalnya buatan design-plan-builder atau proyek sebelumnya), **pertahankan semuanya**: baris `Dial:`, Design Read, motif identitas, aksen, alasan satu baris per keputusan, bagian tambahan, dan urutan. Lengkapi hanya bagian yang kosong (token `components` dan `motion`, Voice & Content Strategy). Jangan menimpa nilai dan jangan menambah perintah untuk agen di dalam berkas; DESIGN.md hanya memuat data desain.
 - Bila formatnya lama (properti `size`/`weight`, array `scale`, judul bernomor), konversi ke format resmi tanpa mengubah satu pun nilai hex atau angka, dan catat konversinya di audit.
 
 ## Aturan umum

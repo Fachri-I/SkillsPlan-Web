@@ -2,6 +2,11 @@
 
 Versi mengikuti SemVer (MAJOR.MINOR.PATCH). Entri terbaru ada di paling atas.
 
+## [2.0.1] - 2026-12-29
+
+### Changed
+- Contoh asal `DESIGN.md` yang sudah ada tidak lagi menyebut skill Design Direction (sudah dihapus). Aturan mempertahankan isinya, termasuk `Dial:`, tetap berlaku.
+
 ## [2.0.0] - 2026-11-25
 
 ### Changed
